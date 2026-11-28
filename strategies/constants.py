@@ -20,8 +20,10 @@
 #     Platz 1 = 40 %, Platz 2 = 60 %; nur ein Asset zulaessig -> 50 %; Rest Cash
 #     Mittel ueber alle L;  Endgewicht = 1/2 * (a) + 1/2 * (b)
 #     (a) MoM 1/3/6/12 Monate, (b) MoM 3/6/12 Monate (je Mittel der Monatsrenditen)
-#  Gilt fuer Entscheidungen ab PARAM_SWITCH (30.11.2026 = Monatsentscheidung zum Monatsende); fruehere
-#  Entscheidungen vor dem 30.11.2026 (auch die gehaltene vom 30.10.) rechnen mit OLD_PARAMS (1/3/6/9 + 3/6/12, SMA30; L 125..225 wie neu),
+#  Gilt ab PARAM_SWITCH = 31.10.2026, dem Tag nach der letzten Monatsentscheidung mit den alten Werten: die erste echte
+#  Entscheidung mit den neuen Parametern ist der Monatsschluss 30.11.2026, und schon die taeglichen Vorschauen im November
+#  ("heute simuliert" = naechste Monatsentscheidung) rechnen damit. Die gehaltene Entscheidung vom 30.10. und alle frueheren
+#  rechnen mit OLD_PARAMS (1/3/6/9 + 3/6/12, SMA30; L 125..225 wie neu),
 #  damit die Umstellung keine Umschichtung mitten im Monat ausloest.
 #  Begruendung (studien/STUDIE.md im Dashboard-Repo, Nachtrag 28.11.2026; Mittel ueber alle 21 Entscheidungstage):
 #  Raster SMA kurz 20-140 x Band-Mitte 150-250 x 4 Ranglisten, bewertet mit fuenf robusten Kennzahlen (Sharpe, Ø MaxDD
@@ -59,7 +61,7 @@ ASSETS = {
 RANKINGS = {"MoM 1/3/6/12": (1, 3, 6, 12), "MoM 3/6/12": (3, 6, 12)}
 SMA_SHORT = 50
 SMA_LONG = list(range(125, 226))        # 125..225, 1er-Schritte (101 Laengen), unveraendert
-PARAM_SWITCH = "2026-11-30"             # Entscheidungen ab diesem Tag mit den Parametern oben, davor mit OLD_PARAMS
+PARAM_SWITCH = "2026-10-31"             # ab diesem Tag die Parameter oben (erste Monatsentscheidung 30.11.2026), davor OLD_PARAMS
 OLD_PARAMS = ({"MoM 1/3/6/9": (1, 3, 6, 9), "MoM 3/6/12": (3, 6, 12)}, list(range(125, 226)), 30)   # (Ranglisten, SMA_LONG, SMA_SHORT)
 TILT = (0.40, 0.60)                     # Platz 1, Platz 2
 SLOTFLOOR = 0.50                        # nur ein Asset zulaessig -> max(40 %, 50 %)
