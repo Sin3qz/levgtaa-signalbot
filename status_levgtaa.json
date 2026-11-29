@@ -2,7 +2,7 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-11-28T00:29:33.703888+01:00",
+  "updated": "2026-11-29T01:04:12.820413+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-11-27",
@@ -40,15 +40,15 @@
     "factor": 1.0,
     "decisionDate": "2026-10-30",
     "holdingNow": [
-      0.6392,
-      0.5579,
-      0.5093
+      0.6393,
+      0.558,
+      0.5094
     ],
-    "holdingNowMean": 0.5688,
+    "holdingNowMean": 0.5689,
     "asOf": "2026-11-27",
     "assetVol63": {
       "NASDAQ100": 0.92,
-      "BTC": 0.382,
+      "BTC": 0.3819,
       "UST_IEF": 0.1884,
       "GOLD": 0.7718
     }
@@ -75,37 +75,37 @@
     "NASDAQ100": {
       "display": "Nasdaq 100",
       "leverage": 3,
-      "momentum": -0.054224,
-      "momA": -0.060912,
+      "momentum": -0.054536,
+      "momA": -0.061536,
       "momB": -0.047535,
-      "trend": -0.021102,
+      "trend": 0.014746,
       "target": 0.55
     },
     "BTC": {
       "display": "Bitcoin",
       "leverage": 1,
-      "momentum": -0.219012,
-      "momA": -0.193668,
-      "momB": -0.244357,
-      "trend": 0.012002,
+      "momentum": -0.245677,
+      "momA": -0.248201,
+      "momB": -0.243153,
+      "trend": 0.070713,
       "target": 0.2
     },
     "UST_IEF": {
       "display": "US-Treasury 7-10y",
       "leverage": 3,
-      "momentum": -0.028598,
-      "momA": -0.025775,
+      "momentum": -0.026533,
+      "momA": -0.021645,
       "momB": -0.031421,
-      "trend": -0.015266,
+      "trend": -0.027491,
       "target": 0.0
     },
     "GOLD": {
       "display": "Gold",
       "leverage": 3,
-      "momentum": -0.182592,
-      "momA": -0.196739,
-      "momB": -0.168444,
-      "trend": -0.092447,
+      "momentum": -0.165832,
+      "momA": -0.156668,
+      "momB": -0.174995,
+      "trend": -0.065382,
       "target": 0.0
     }
   },
@@ -117,34 +117,34 @@
       "Vola",
       "Ziel"
     ],
-    "note": "Ø-MoM = Mittel der Ranglisten MoM 1/3/6/9 M und 3/6/12 M · Trend = Ø über L=125–225 von SMA30/SMA_L − 1 · Vola = 63 Tage, annualisiert, gehebelt · Ziel = Zielquote nach Vol-Target",
+    "note": "Ø-MoM = Mittel der Ranglisten MoM 1/3/6/12 M und 3/6/12 M · Trend = Ø über L=125–225 von SMA50/SMA_L − 1 · Vola = 63 Tage, annualisiert, gehebelt · Ziel = Zielquote nach Vol-Target",
     "rows": [
       [
         "3x UST",
-        -0.028598,
-        -0.015266,
+        -0.026533,
+        -0.027491,
         0.1884,
         0.0
       ],
       [
         "3x Nasdaq",
-        -0.054224,
-        -0.021102,
+        -0.054536,
+        0.014746,
         0.92,
         0.55
       ],
       [
         "3x Gold",
-        -0.182592,
-        -0.092447,
+        -0.165832,
+        -0.065382,
         0.7718,
         0.0
       ],
       [
         "1x Bitcoin",
-        -0.219012,
-        0.012002,
-        0.382,
+        -0.245677,
+        0.070713,
+        0.3819,
         0.2
       ]
     ],
@@ -763,11 +763,11 @@
     ]
   },
   "freshness": {
-    "QQQ": {
+    "^NDX": {
       "last": "2026-11-27",
       "fresh": true
     },
-    "^NDX": {
+    "QQQ": {
       "last": "2026-11-27",
       "fresh": true
     },
