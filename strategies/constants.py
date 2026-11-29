@@ -16,7 +16,7 @@
 #            CAGR -0,2 % p. a. (nicht signifikant); gewaehlt, damit die juengste Information zaehlt.
 #
 #  Regel (je Rangliste a/b und je L = 125..225 in 1er-Schritten):
-#     zulaessig, wenn MoM > 0 UND SMA50 > SMA_L
+#     zulaessig, wenn MoM > 0 UND SMA40 > SMA_L
 #     Platz 1 = 40 %, Platz 2 = 60 %; nur ein Asset zulaessig -> 50 %; Rest Cash
 #     Mittel ueber alle L;  Endgewicht = 1/2 * (a) + 1/2 * (b)
 #     (a) MoM 1/3/6/12 Monate, (b) MoM 3/6/12 Monate (je Mittel der Monatsrenditen)
@@ -25,13 +25,13 @@
 #  ("heute simuliert" = naechste Monatsentscheidung) rechnen damit. Die gehaltene Entscheidung vom 30.10. und alle frueheren
 #  rechnen mit OLD_PARAMS (1/3/6/9 + 3/6/12, SMA30; L 125..225 wie neu),
 #  damit die Umstellung keine Umschichtung mitten im Monat ausloest.
-#  Begruendung (studien/STUDIE.md im Dashboard-Repo, Nachtrag 28.11.2026; Mittel ueber alle 21 Entscheidungstage):
-#  Raster SMA kurz 20-140 x Band-Mitte 150-250 x 4 Ranglisten, bewertet mit fuenf robusten Kennzahlen (Sharpe, Ø MaxDD
-#  ueber die 21 Entscheidungstage, MaxDD, schlechtester Teilzeitraum, Minimax-Regret). SMA50 mit Band 125-225 erfuellt
-#  3 von 5, das alte SMA30 keine; gegen 1/3/6/9 + SMA30: Sharpe 0,791 statt 0,783, MaxDD -52,9 statt -55,4 %, Ø MaxDD
-#  -55,5 statt -56,6 %, schlechtester Teilzeitraum 14,1 statt 13,7 %. Band 150-250 nur +0,008 Sharpe, aber bei allen
-#  drei Risikokennzahlen schlechter -> Band bleibt 125-225. 1/3/6/12 + 3/6/12 in jeder Rasterzelle vor 1/3/6/9.
-#  Vol-Target 55 %: Mitte des flachen Bereichs 40-70 %.
+#  Festlegung 29.11.2026 (unabhaengige Neuberechnung, studien/STUDIE.md im Dashboard-Repo, Abschnitt "Festlegung 29.11.2026"):
+#  eine Regel fuer alle Strategien: Bereichsmittel der Nachbarschaft, Plateau = alle Werte innerhalb 0,01 Sharpe vom
+#  besten, gewaehlt wird die Plateau-Mitte (Abstand zu den Klippen). Bewertet OHNE Bitcoin 1988-2026, weil der scheinbare
+#  Vorteil langer kurzer SMAs (75-100) nur aus wenigen Bitcoin-Zyklen ab 2015 stammt (ohne BTC im selben Zeitraum nicht).
+#  Plateau SMA kurz 20-55, Mitte 37,5; 35 und 40 gleichauf, 40 mit besserer schwaechster Marktphase -> SMA40.
+#  Mit Bitcoin ist 40 nicht schlechter (+0,008 Sharpe ggue. 50, SE 0,010). 1/3/6/12 + 3/6/12 bei allen 9 SMA-Laengen vor
+#  1/3/6/9. Band 125-225 und Vol-Target 55 % im flachen Bereich. Kuenftige Aenderungen muessen statistisch besser sein.
 #  Vol-Target 55 %: Faktor = Mittel ueber 42/63/84 Tage von min(1, 0.55 / Vola des
 #     gehebelten Portfolios); Zielgewicht = Gewicht * Faktor, Rest Cash.
 #
@@ -59,7 +59,7 @@ ASSETS = {
 }
 
 RANKINGS = {"MoM 1/3/6/12": (1, 3, 6, 12), "MoM 3/6/12": (3, 6, 12)}
-SMA_SHORT = 50
+SMA_SHORT = 40                          # ab Monatsentscheidung 30.11.2026 (Festlegung 29.11.2026)
 SMA_LONG = list(range(125, 226))        # 125..225, 1er-Schritte (101 Laengen), unveraendert
 PARAM_SWITCH = "2026-10-31"             # ab diesem Tag die Parameter oben (erste Monatsentscheidung 30.11.2026), davor OLD_PARAMS
 OLD_PARAMS = ({"MoM 1/3/6/9": (1, 3, 6, 9), "MoM 3/6/12": (3, 6, 12)}, list(range(125, 226)), 30)   # (Ranglisten, SMA_LONG, SMA_SHORT)
