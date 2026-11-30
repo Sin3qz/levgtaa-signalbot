@@ -2,7 +2,7 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-11-29T01:04:12.820413+01:00",
+  "updated": "2026-11-30T01:51:12.004138+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-11-27",
@@ -78,16 +78,16 @@
       "momentum": -0.054536,
       "momA": -0.061536,
       "momB": -0.047535,
-      "trend": 0.014746,
+      "trend": 0.002639,
       "target": 0.55
     },
     "BTC": {
       "display": "Bitcoin",
       "leverage": 1,
-      "momentum": -0.245677,
-      "momA": -0.248201,
-      "momB": -0.243153,
-      "trend": 0.070713,
+      "momentum": -0.252543,
+      "momA": -0.255044,
+      "momB": -0.250043,
+      "trend": 0.046819,
       "target": 0.2
     },
     "UST_IEF": {
@@ -96,7 +96,7 @@
       "momentum": -0.026533,
       "momA": -0.021645,
       "momB": -0.031421,
-      "trend": -0.027491,
+      "trend": -0.024924,
       "target": 0.0
     },
     "GOLD": {
@@ -105,7 +105,7 @@
       "momentum": -0.165832,
       "momA": -0.156668,
       "momB": -0.174995,
-      "trend": -0.065382,
+      "trend": -0.079045,
       "target": 0.0
     }
   },
@@ -117,33 +117,33 @@
       "Vola",
       "Ziel"
     ],
-    "note": "Ø-MoM = Mittel der Ranglisten MoM 1/3/6/12 M und 3/6/12 M · Trend = Ø über L=125–225 von SMA50/SMA_L − 1 · Vola = 63 Tage, annualisiert, gehebelt · Ziel = Zielquote nach Vol-Target",
+    "note": "Ø-MoM = Mittel der Ranglisten MoM 1/3/6/12 M und 3/6/12 M · Trend = Ø über L=125–225 von SMA40/SMA_L − 1 · Vola = 63 Tage, annualisiert, gehebelt · Ziel = Zielquote nach Vol-Target",
     "rows": [
       [
         "3x UST",
         -0.026533,
-        -0.027491,
+        -0.024924,
         0.1884,
         0.0
       ],
       [
         "3x Nasdaq",
         -0.054536,
-        0.014746,
+        0.002639,
         0.92,
         0.55
       ],
       [
         "3x Gold",
         -0.165832,
-        -0.065382,
+        -0.079045,
         0.7718,
         0.0
       ],
       [
         "1x Bitcoin",
-        -0.245677,
-        0.070713,
+        -0.252543,
+        0.046819,
         0.3819,
         0.2
       ]
@@ -763,16 +763,16 @@
     ]
   },
   "freshness": {
-    "^NDX": {
-      "last": "2026-11-27",
-      "fresh": true
-    },
     "QQQ": {
       "last": "2026-11-27",
       "fresh": true
     },
-    "BTC-USD": {
+    "^NDX": {
       "last": "2026-11-27",
+      "fresh": true
+    },
+    "BTC-USD": {
+      "last": "2026-11-28",
       "fresh": true
     },
     "TLT": {
