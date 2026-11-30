@@ -16,7 +16,7 @@
 #            CAGR -0,2 % p. a. (nicht signifikant); gewaehlt, damit die juengste Information zaehlt.
 #
 #  Regel (je Rangliste a/b und je L = 125..225 in 1er-Schritten):
-#     zulaessig, wenn MoM > 0 UND SMA40 > SMA_L
+#     zulaessig, wenn MoM > 0 UND SMA35 > SMA_L
 #     Platz 1 = 40 %, Platz 2 = 60 %; nur ein Asset zulaessig -> 50 %; Rest Cash
 #     Mittel ueber alle L;  Endgewicht = 1/2 * (a) + 1/2 * (b)
 #     (a) MoM 1/3/6/12 Monate, (b) MoM 3/6/12 Monate (je Mittel der Monatsrenditen)
@@ -29,9 +29,13 @@
 #  eine Regel fuer alle Strategien: Bereichsmittel der Nachbarschaft, Plateau = alle Werte innerhalb 0,01 Sharpe vom
 #  besten, gewaehlt wird die Plateau-Mitte (Abstand zu den Klippen). Bewertet OHNE Bitcoin 1988-2026, weil der scheinbare
 #  Vorteil langer kurzer SMAs (75-100) nur aus wenigen Bitcoin-Zyklen ab 2015 stammt (ohne BTC im selben Zeitraum nicht).
-#  Plateau SMA kurz 20-55, Mitte 37,5; 35 und 40 gleichauf, 40 mit besserer schwaechster Marktphase -> SMA40.
+#  Plateau SMA kurz 20-55, Mitte 37,5; 35 und 40 gleichauf, 40 mit besserer schwaechster Marktphase -> damals SMA40 (s. u.).
 #  Mit Bitcoin ist 40 nicht schlechter (+0,008 Sharpe ggue. 50, SE 0,010). 1/3/6/12 + 3/6/12 bei allen 9 SMA-Laengen vor
 #  1/3/6/9. Band 125-225 und Vol-Target 55 % im flachen Bereich. Kuenftige Aenderungen muessen statistisch besser sein.
+#  Endgueltig 30.11.2026: SMA35. Gleichmaessiges Raster 20-100 (5er), zwei unabhaengige Rechnungen, ohne Bitcoin:
+#  Leistung 30/35/40/45/50 gleichauf (alle |z| < 1,4 gegen 40; 35 vs 40 Sharpe-Differenz <= 0,002, Haelften kippen);
+#  Robustheit (Anteil von 2.000 Bootstrap-Ziehungen im Plateau): S30 56 %, S35 61 %, S40 57,5 %, S45 51 %, S50 42 %;
+#  S35 gegen S40 +3,5 Pp. (z 6,9, in zwei Teillaeufen +3,8/+3,2). Leistung gleichauf -> Robustheit entscheidet -> SMA35.
 #  Vol-Target 55 %: Faktor = Mittel ueber 42/63/84 Tage von min(1, 0.55 / Vola des
 #     gehebelten Portfolios); Zielgewicht = Gewicht * Faktor, Rest Cash.
 #
@@ -59,7 +63,7 @@ ASSETS = {
 }
 
 RANKINGS = {"MoM 1/3/6/12": (1, 3, 6, 12), "MoM 3/6/12": (3, 6, 12)}
-SMA_SHORT = 40                          # ab Monatsentscheidung 30.11.2026 (Festlegung 29.11.2026)
+SMA_SHORT = 35                          # ab Monatsentscheidung 30.11.2026 (endgueltig 30.11.2026)
 SMA_LONG = list(range(125, 226))        # 125..225, 1er-Schritte (101 Laengen), unveraendert
 PARAM_SWITCH = "2026-10-31"             # ab diesem Tag die Parameter oben (erste Monatsentscheidung 30.11.2026), davor OLD_PARAMS
 OLD_PARAMS = ({"MoM 1/3/6/9": (1, 3, 6, 9), "MoM 3/6/12": (3, 6, 12)}, list(range(125, 226)), 30)   # (Ranglisten, SMA_LONG, SMA_SHORT)
