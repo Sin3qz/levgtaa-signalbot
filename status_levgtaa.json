@@ -2,24 +2,22 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-01T07:31:48.006338+01:00",
+  "updated": "2026-12-01T08:54:19.035922+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-11-30",
-  "needsRetry": true,
-  "dataWarnings": [
-    "Bitcoin (BTC-USD): letzter Kurs 29.11.2026 (erwartet 30.11.2026)"
-  ],
+  "needsRetry": false,
+  "dataWarnings": [],
   "decisionDate": "2026-11-30",
   "tradeDate": "2026-12-01",
-  "btcDate": "2026-11-29",
+  "btcDate": "2026-11-30",
   "btcTarget": "2026-11-30",
-  "btcFinal": false,
+  "btcFinal": true,
   "nextDecision": "2026-12-31",
   "nextRebalance": "2027-01-04",
-  "changedToday": false,
-  "changeType": null,
-  "monthlyNotifyToday": false,
+  "changedToday": true,
+  "changeType": "SELL",
+  "monthlyNotifyToday": true,
   "late": false,
   "pendingDecision": null,
   "pendingTrade": null,
@@ -50,7 +48,7 @@
     "asOf": "2026-11-30",
     "assetVol63": {
       "NASDAQ100": 0.9228,
-      "BTC": 0.3811,
+      "BTC": 0.381,
       "UST_IEF": 0.1883,
       "GOLD": 0.772
     }
@@ -78,10 +76,10 @@
     "BTC": {
       "display": "Bitcoin",
       "leverage": 1,
-      "momentum": -0.24376,
-      "momA": -0.241831,
-      "momB": -0.245688,
-      "trend": 0.022401,
+      "momentum": -0.247937,
+      "momA": -0.24602,
+      "momB": -0.249855,
+      "trend": 0.022298,
       "target": 0.0
     },
     "UST_IEF": {
@@ -136,9 +134,9 @@
       ],
       [
         "1x Bitcoin",
-        -0.24376,
-        0.022401,
-        0.3811,
+        -0.247937,
+        0.022298,
+        0.381,
         0.0
       ]
     ],
@@ -757,19 +755,15 @@
     ]
   },
   "freshness": {
-    "QQQ": {
-      "last": "2026-11-30",
-      "fresh": true
-    },
     "^NDX": {
       "last": "2026-11-30",
       "fresh": true
     },
-    "BTC-USD": {
-      "last": "2026-11-29",
-      "fresh": false
+    "QQQ": {
+      "last": "2026-11-30",
+      "fresh": true
     },
-    "IEF": {
+    "BTC-USD": {
       "last": "2026-11-30",
       "fresh": true
     },
@@ -777,11 +771,15 @@
       "last": "2026-11-30",
       "fresh": true
     },
-    "GC=F": {
+    "IEF": {
       "last": "2026-11-30",
       "fresh": true
     },
     "GLD": {
+      "last": "2026-11-30",
+      "fresh": true
+    },
+    "GC=F": {
       "last": "2026-11-30",
       "fresh": true
     }
