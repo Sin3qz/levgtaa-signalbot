@@ -2,10 +2,10 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-01T08:54:19.035922+01:00",
+  "updated": "2026-12-02T00:56:29.687956+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
-  "asOf": "2026-11-30",
+  "asOf": "2026-12-01",
   "needsRetry": false,
   "dataWarnings": [],
   "decisionDate": "2026-11-30",
@@ -15,9 +15,9 @@
   "btcFinal": true,
   "nextDecision": "2026-12-31",
   "nextRebalance": "2027-01-04",
-  "changedToday": true,
-  "changeType": "SELL",
-  "monthlyNotifyToday": true,
+  "changedToday": false,
+  "changeType": null,
+  "monthlyNotifyToday": false,
   "late": false,
   "pendingDecision": null,
   "pendingTrade": null,
@@ -45,12 +45,12 @@
       0.0
     ],
     "holdingNowMean": 0.0,
-    "asOf": "2026-11-30",
+    "asOf": "2026-12-01",
     "assetVol63": {
-      "NASDAQ100": 0.9228,
-      "BTC": 0.381,
-      "UST_IEF": 0.1883,
-      "GOLD": 0.772
+      "NASDAQ100": 0.9271,
+      "BTC": 0.3806,
+      "UST_IEF": 0.2007,
+      "GOLD": 0.7566
     }
   },
   "allocation": [
@@ -67,37 +67,37 @@
     "NASDAQ100": {
       "display": "Nasdaq 100",
       "leverage": 3,
-      "momentum": -0.045445,
-      "momA": -0.050308,
-      "momB": -0.040582,
-      "trend": -0.013,
+      "momentum": -0.025261,
+      "momA": -0.025986,
+      "momB": -0.024536,
+      "trend": -0.016372,
       "target": 0.0
     },
     "BTC": {
       "display": "Bitcoin",
       "leverage": 1,
-      "momentum": -0.247937,
-      "momA": -0.24602,
-      "momB": -0.249855,
-      "trend": 0.022298,
+      "momentum": -0.226673,
+      "momA": -0.226794,
+      "momB": -0.226552,
+      "trend": 0.014816,
       "target": 0.0
     },
     "UST_IEF": {
       "display": "US-Treasury 7-10y",
       "leverage": 3,
-      "momentum": -0.024537,
-      "momA": -0.020395,
-      "momB": -0.028679,
-      "trend": -0.018145,
+      "momentum": -0.042702,
+      "momA": -0.039436,
+      "momB": -0.045968,
+      "trend": -0.017086,
       "target": 0.0
     },
     "GOLD": {
       "display": "Gold",
       "leverage": 3,
-      "momentum": -0.153795,
-      "momA": -0.144779,
-      "momB": -0.16281,
-      "trend": -0.086924,
+      "momentum": -0.161185,
+      "momA": -0.148242,
+      "momB": -0.174128,
+      "trend": -0.089237,
       "target": 0.0
     }
   },
@@ -112,31 +112,31 @@
     "note": "Ø-MoM = Mittel der Ranglisten MoM 1/3/6/12 M und 3/6/12 M · Trend = Ø über L=125–225 von SMA35/SMA_L − 1 · Vola = 63 Tage, annualisiert, gehebelt · Ziel = Zielquote nach Vol-Target",
     "rows": [
       [
-        "3x UST",
-        -0.024537,
-        -0.018145,
-        0.1883,
+        "3x Nasdaq",
+        -0.025261,
+        -0.016372,
+        0.9271,
         0.0
       ],
       [
-        "3x Nasdaq",
-        -0.045445,
-        -0.013,
-        0.9228,
+        "3x UST",
+        -0.042702,
+        -0.017086,
+        0.2007,
         0.0
       ],
       [
         "3x Gold",
-        -0.153795,
-        -0.086924,
-        0.772,
+        -0.161185,
+        -0.089237,
+        0.7566,
         0.0
       ],
       [
         "1x Bitcoin",
-        -0.247937,
-        0.022298,
-        0.381,
+        -0.226673,
+        0.014816,
+        0.3806,
         0.0
       ]
     ],
@@ -756,31 +756,31 @@
   },
   "freshness": {
     "^NDX": {
-      "last": "2026-11-30",
+      "last": "2026-12-01",
       "fresh": true
     },
     "QQQ": {
-      "last": "2026-11-30",
+      "last": "2026-12-01",
       "fresh": true
     },
     "BTC-USD": {
-      "last": "2026-11-30",
-      "fresh": true
-    },
-    "TLT": {
-      "last": "2026-11-30",
+      "last": "2026-12-01",
       "fresh": true
     },
     "IEF": {
-      "last": "2026-11-30",
+      "last": "2026-12-01",
+      "fresh": true
+    },
+    "TLT": {
+      "last": "2026-12-01",
       "fresh": true
     },
     "GLD": {
-      "last": "2026-11-30",
+      "last": "2026-12-01",
       "fresh": true
     },
     "GC=F": {
-      "last": "2026-11-30",
+      "last": "2026-12-01",
       "fresh": true
     }
   },
