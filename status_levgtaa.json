@@ -2,28 +2,27 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-01T02:24:01.855052+01:00",
+  "updated": "2026-12-01T07:31:48.006338+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
-  "asOf": "2026-11-27",
+  "asOf": "2026-11-30",
   "needsRetry": true,
   "dataWarnings": [
-    "Bitcoin (BTC-USD): letzter Kurs 29.11.2026 (erwartet 30.11.2026)",
-    "Gold (GC=F): letzter Kurs 27.11.2026 (erwartet 30.11.2026)"
+    "Bitcoin (BTC-USD): letzter Kurs 29.11.2026 (erwartet 30.11.2026)"
   ],
-  "decisionDate": "2026-10-30",
-  "tradeDate": "2026-11-02",
-  "btcDate": "2026-11-01",
-  "btcTarget": "2026-11-01",
-  "btcFinal": true,
-  "nextDecision": "2026-11-30",
-  "nextRebalance": "2026-12-01",
+  "decisionDate": "2026-11-30",
+  "tradeDate": "2026-12-01",
+  "btcDate": "2026-11-29",
+  "btcTarget": "2026-11-30",
+  "btcFinal": false,
+  "nextDecision": "2026-12-31",
+  "nextRebalance": "2027-01-04",
   "changedToday": false,
   "changeType": null,
   "monthlyNotifyToday": false,
   "late": false,
-  "pendingDecision": "2026-11-30",
-  "pendingTrade": "2026-12-01",
+  "pendingDecision": null,
+  "pendingTrade": null,
   "vtFactor": 1.0,
   "cooldown": 0,
   "weightDecimals": 1,
@@ -35,80 +34,72 @@
       84
     ],
     "signalPre": [
-      0.364,
-      0.3457,
-      0.3683
+      0.0,
+      0.0,
+      0.0
     ],
-    "signalPreMean": 0.3593,
+    "signalPreMean": 0.0,
     "factor": 1.0,
-    "decisionDate": "2026-10-30",
+    "decisionDate": "2026-11-30",
     "holdingNow": [
-      0.6393,
-      0.558,
-      0.5094
+      0.0,
+      0.0,
+      0.0
     ],
-    "holdingNowMean": 0.5689,
-    "asOf": "2026-11-27",
+    "holdingNowMean": 0.0,
+    "asOf": "2026-11-30",
     "assetVol63": {
-      "NASDAQ100": 0.92,
-      "BTC": 0.3819,
-      "UST_IEF": 0.1884,
-      "GOLD": 0.7718
+      "NASDAQ100": 0.9228,
+      "BTC": 0.3811,
+      "UST_IEF": 0.1883,
+      "GOLD": 0.772
     }
   },
   "allocation": [
     {
-      "asset": "NASDAQ100",
-      "display": "Nasdaq 100",
-      "weight": 0.55,
-      "leverage": 3,
-      "product": "WisdomTree NASDAQ 100 3x Daily Leveraged",
-      "isin": "IE00BLRPRL42"
-    },
-    {
-      "asset": "BTC",
-      "display": "Bitcoin",
-      "weight": 0.2,
+      "asset": "CASH",
+      "display": "Cash",
+      "weight": 1.0,
       "leverage": 1,
-      "product": "iShares Bitcoin ETP",
-      "isin": "XS2940466316"
+      "product": "—",
+      "isin": ""
     }
   ],
   "signals": {
     "NASDAQ100": {
       "display": "Nasdaq 100",
       "leverage": 3,
-      "momentum": -0.054536,
-      "momA": -0.061536,
-      "momB": -0.047535,
-      "trend": -0.00903,
-      "target": 0.55
+      "momentum": -0.045445,
+      "momA": -0.050308,
+      "momB": -0.040582,
+      "trend": -0.013,
+      "target": 0.0
     },
     "BTC": {
       "display": "Bitcoin",
       "leverage": 1,
-      "momentum": -0.244504,
-      "momA": -0.247031,
-      "momB": -0.241976,
-      "trend": 0.030107,
-      "target": 0.2
+      "momentum": -0.24376,
+      "momA": -0.241831,
+      "momB": -0.245688,
+      "trend": 0.022401,
+      "target": 0.0
     },
     "UST_IEF": {
       "display": "US-Treasury 7-10y",
       "leverage": 3,
-      "momentum": -0.026533,
-      "momA": -0.021645,
-      "momB": -0.031421,
-      "trend": -0.019681,
+      "momentum": -0.024537,
+      "momA": -0.020395,
+      "momB": -0.028679,
+      "trend": -0.018145,
       "target": 0.0
     },
     "GOLD": {
       "display": "Gold",
       "leverage": 3,
-      "momentum": -0.165832,
-      "momA": -0.156668,
-      "momB": -0.174995,
-      "trend": -0.084677,
+      "momentum": -0.153795,
+      "momA": -0.144779,
+      "momB": -0.16281,
+      "trend": -0.086924,
       "target": 0.0
     }
   },
@@ -124,31 +115,31 @@
     "rows": [
       [
         "3x UST",
-        -0.026533,
-        -0.019681,
-        0.1884,
+        -0.024537,
+        -0.018145,
+        0.1883,
         0.0
       ],
       [
         "3x Nasdaq",
-        -0.054536,
-        -0.00903,
-        0.92,
-        0.55
+        -0.045445,
+        -0.013,
+        0.9228,
+        0.0
       ],
       [
         "3x Gold",
-        -0.165832,
-        -0.084677,
-        0.7718,
+        -0.153795,
+        -0.086924,
+        0.772,
         0.0
       ],
       [
         "1x Bitcoin",
-        -0.244504,
-        0.030107,
-        0.3819,
-        0.2
+        -0.24376,
+        0.022401,
+        0.3811,
+        0.0
       ]
     ],
     "kinds": [
@@ -163,11 +154,6 @@
     "span": "letzte 120 Monatsentscheidungen",
     "what": "welches Asset auf Platz 1 lag (höchstes Momentum; Anteil über alle 202 Teilentscheidungen)",
     "items": [
-      {
-        "date": "2016-11-30",
-        "lead": "BTC",
-        "allocation": "BTC:0.4|NASDAQ100:0.6"
-      },
       {
         "date": "2016-12-30",
         "lead": "BTC",
@@ -762,15 +748,20 @@
         "date": "2026-10-30",
         "lead": "NASDAQ100",
         "allocation": "BTC:0.2|NASDAQ100:0.55"
+      },
+      {
+        "date": "2026-11-30",
+        "lead": "CASH",
+        "allocation": "CASH"
       }
     ]
   },
   "freshness": {
-    "^NDX": {
+    "QQQ": {
       "last": "2026-11-30",
       "fresh": true
     },
-    "QQQ": {
+    "^NDX": {
       "last": "2026-11-30",
       "fresh": true
     },
@@ -778,17 +769,17 @@
       "last": "2026-11-29",
       "fresh": false
     },
-    "TLT": {
-      "last": "2026-11-30",
-      "fresh": true
-    },
     "IEF": {
       "last": "2026-11-30",
       "fresh": true
     },
+    "TLT": {
+      "last": "2026-11-30",
+      "fresh": true
+    },
     "GC=F": {
-      "last": "2026-11-27",
-      "fresh": false
+      "last": "2026-11-30",
+      "fresh": true
     },
     "GLD": {
       "last": "2026-11-30",
