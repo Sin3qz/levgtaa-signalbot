@@ -18,7 +18,8 @@ Bitcoin (ab 31.10.2026): handelt auch am Wochenende. Am Entscheidungstag zaehlt 
 ABGESCHLOSSENE Tagesschluss (Yahoo BTC-USD, UTC-Tag) vor dem Handelstag – z. B. Sonntag, wenn am Montag gehandelt
 wird. Die Historie bleibt auf NYSE-Handelstagen (SMA-Laengen und Momentum-Fenster wie im Backtest); ersetzt wird nur
 der Bitcoin-Wert der Entscheidungszeile. Bis dieser Tagesschluss vorliegt, ist das Monatssignal vorlaeufig
-(btcFinal = false) und es geht keine ntfy-Meldung raus.
+(btcFinal = false) und es geht keine ntfy-Meldung raus. Fehlt er am Handelstag um 11 Uhr UTC noch, zaehlt der
+juengste vorhandene Tagesschluss als Ersatz (btcFallback = true, in der Meldung als ERSATZ gekennzeichnet).
 """
 import numpy as np
 import pandas as pd
@@ -85,10 +86,15 @@ def btc_series(raw):
     return s[~s.index.duplicated(keep="last")].sort_index()
 
 
+BTC_FALLBACK_UTC_HOUR = 11   # fehlt der Ziel-Tagesschluss am Handelstag um 11 Uhr UTC noch, gilt der juengste vorhandene (Ersatz)
+
+
 def btc_for_trade(btc, trade, now_utc=None):
     """Bitcoin-Wert fuer eine Entscheidung mit Handel am NYSE-Tag `trade`: juengster ABGESCHLOSSENER Tagesschluss
-    (UTC-Tag) vor dem Handelstag. Die laufende Tageskerze zaehlt nie. -> (wert, datum, endgueltig) oder None.
-    endgueltig = der Tagesschluss vom Vortag des Handels liegt vor (spaeter kommt fuer diesen Handel nichts Neueres)."""
+    (UTC-Tag) vor dem Handelstag. Die laufende Tageskerze zaehlt nie. -> (wert, datum, endgueltig, ersatz) oder None.
+    endgueltig = der Tagesschluss vom Vortag des Handels liegt vor (spaeter kommt fuer diesen Handel nichts Neueres)
+    oder er fehlt am Handelstag um BTC_FALLBACK_UTC_HOUR Uhr UTC noch (ersatz = True: dann zaehlt der juengste
+    vorhandene, damit das Monatssignal nicht ewig vorlaeufig bleibt und die ntfy-Meldung nie kaeme)."""
     now = pd.Timestamp.now(tz="UTC") if now_utc is None else pd.Timestamp(now_utc)
     now = now.tz_localize("UTC") if now.tzinfo is None else now.tz_convert("UTC")
     today_utc = now.normalize().tz_localize(None)
@@ -96,7 +102,9 @@ def btc_for_trade(btc, trade, now_utc=None):
     s = btc[(btc.index < today_utc) & (btc.index <= target)]
     if s.empty:
         return None
-    return float(s.iloc[-1]), s.index[-1].date(), bool(s.index[-1] >= target)
+    complete = bool(s.index[-1] >= target)
+    fallback = (not complete) and now.tz_localize(None) >= pd.Timestamp(trade).normalize() + pd.Timedelta(hours=BTC_FALLBACK_UTC_HOUR)
+    return float(s.iloc[-1]), s.index[-1].date(), complete or fallback, fallback
 
 
 def btc_override(P, i, btc, now_utc=None):
@@ -107,10 +115,12 @@ def btc_override(P, i, btc, now_utc=None):
     v = btc_for_trade(btc, trade, now_utc) if btc is not None and pd.notna(P.iat[i, BTC_COL]) else None
     if v is None:
         return P.iloc[:i + 1], None
-    val, d, final = v
-    info = dict(date=d, final=final, value=val, trade=pd.Timestamp(trade).date())
-    if d <= idx[i].date():                                     # kein neuerer Tagesschluss als am Entscheidungstag selbst
+    val, d, final, fallback = v
+    info = dict(date=d, final=final, fallback=fallback, value=val, trade=pd.Timestamp(trade).date())
+    if d == idx[i].date():                                     # Tagesschluss des Entscheidungstags selbst: steht schon in P
         return P.iloc[:i + 1], info
+    # sonst ersetzen – auch wenn d VOR dem Entscheidungstag liegt (dessen Schluss fehlt noch bzw. laeuft noch): P haette
+    # dort sonst den Freitagswert (Wochenende verworfen) oder die laufende Kerze, angezeigt wuerde aber d
     Pi = P.iloc[:i + 1].copy()
     Pi.iat[i, BTC_COL] = val
     return Pi, info
@@ -157,7 +167,7 @@ def compute(P, RET, btc=None, now_utc=None, rows=None):
         for k, i in enumerate(rows):
             Pi, inf = btc_override(P, i, btc, now_utc)
             info[k] = inf
-            if inf is None or inf["date"] <= idx[i].date():
+            if inf is None or inf["date"] == idx[i].date():
                 continue
             Wi, di = _weights(Pi, [i])
             W[k] = Wi[0]
@@ -245,7 +255,8 @@ def build_messages(ctx):
         head = HEAD[c["signal"]]
         L += [f"🔔 {STRAT_NAME} — MONATSWECHSEL{late}", head,
               (f"Heute handeln ({U.de(c['today'])}), Signal: Schluss {U.de(c['dec'])}" if c["late"] else f"Handeln am {U.de(c['trade'])} (Signal: Schluss {U.de(c['dec'])})"),
-              f"Bitcoin: Tagesschluss {U.de(c['btc_date'])} (UTC, letzter vor dem Handel)" if c.get("btc_date") else None, ""]
+              (f"Bitcoin: ERSATZ – Tagesschluss {U.de(c['btc_date'])} (UTC); der vom {U.de(c['btc_target'])} fehlt bei Yahoo noch" if c.get("btc_fallback")
+               else f"Bitcoin: Tagesschluss {U.de(c['btc_date'])} (UTC, letzter vor dem Handel)") if c.get("btc_date") else None, ""]
         L += ["Neue Zielgewichte:"] + _alloc_lines(c["w"])
         L += ["Änderung ggü. Vormonat:"] + (dl if dl else ["  keine (< 0,5 Pp.)"])
     else:
@@ -337,7 +348,7 @@ def run_strategy(raw=None, write_files=True):
     vol_now = MC.port_vols(Rv, i_last, w, VT_WINDOWS)              # gehaltenes Ziel-Portfolio (nach VT), Stand heute
     vol_asset = {a: U.num(float(np.nan_to_num(Rv[i_last - 62:i_last + 1, AL.index(a)]).std() * np.sqrt(252)), 4) for a in AL}
     ctx = dict(signal=signal, late=late, today=today, dec=dec, trade=trade, w=w, w_prev=w_prev, pend_dec=pend_dec, pend_trade=pend_trade, vt=sc[k], next_dec=next_dec,
-               btc_date=bk.get("date"), btc_final=btc_final, btc_target=btc_target,
+               btc_date=bk.get("date"), btc_final=btc_final, btc_target=btc_target, btc_fallback=bool(bk.get("fallback")),
                vol_pre=vol_pre, vol_now=vol_now,
                next_trade=next_trade, ind=ind, asof=idx[-1].date(), stale=stale, warns=warns,
                no_new_day=(not stale) and idx[-1].date() < U.berlin_yesterday())
@@ -360,7 +371,7 @@ def run_strategy(raw=None, write_files=True):
         "decisionDate": dec.isoformat(), "tradeDate": trade.isoformat(),
         # Schlusskurse der Entscheidung: Nasdaq/UST/Gold am NYSE-Tag decisionDate; Bitcoin am juengsten abgeschlossenen
         # UTC-Tag vor dem Handel (btcTarget = Vortag des Handels). btcFinal = false -> Signal vorlaeufig, keine ntfy.
-        "btcDate": bk["date"].isoformat() if bk.get("date") else None, "btcTarget": btc_target.isoformat(), "btcFinal": btc_final,
+        "btcDate": bk["date"].isoformat() if bk.get("date") else None, "btcTarget": btc_target.isoformat(), "btcFinal": btc_final, "btcFallback": bool(bk.get("fallback")),
         "nextDecision": next_dec.isoformat() if next_dec else None,
         "nextRebalance": next_trade.isoformat() if next_trade else None,
         "changedToday": bool(signal in ("BUY", "SELL", "SWITCH", "HOLD")), "changeType": signal,
