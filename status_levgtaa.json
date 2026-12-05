@@ -2,7 +2,7 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-05T03:25:30.963700+01:00",
+  "updated": "2026-12-05T07:31:54.942616+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-12-04",
@@ -71,7 +71,7 @@
       "leverage": 3,
       "momentum": -0.039017,
       "momA": -0.041188,
-      "momB": -0.036846,
+      "momB": -0.036845,
       "trend": -0.025443,
       "target": 0.0
     },
@@ -96,10 +96,10 @@
     "GOLD": {
       "display": "Gold",
       "leverage": 3,
-      "momentum": -0.115381,
-      "momA": -0.107768,
-      "momB": -0.122994,
-      "trend": -0.093288,
+      "momentum": -0.123903,
+      "momA": -0.116364,
+      "momB": -0.131442,
+      "trend": -0.093486,
       "target": 0.0
     }
   },
@@ -129,8 +129,8 @@
       ],
       [
         "3x Gold",
-        -0.115381,
-        -0.093288,
+        -0.123903,
+        -0.093486,
         0.7641,
         0.0
       ],
@@ -757,11 +757,11 @@
     ]
   },
   "freshness": {
-    "^NDX": {
+    "QQQ": {
       "last": "2026-12-04",
       "fresh": true
     },
-    "QQQ": {
+    "^NDX": {
       "last": "2026-12-04",
       "fresh": true
     },
