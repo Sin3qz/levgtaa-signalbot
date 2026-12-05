@@ -2,14 +2,12 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-05T07:31:54.942616+01:00",
+  "updated": "2026-12-05T09:01:31.077707+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-12-04",
-  "needsRetry": true,
-  "dataWarnings": [
-    "Bitcoin (BTC-USD): letzter Kurs 03.12.2026 (erwartet 04.12.2026)"
-  ],
+  "needsRetry": false,
+  "dataWarnings": [],
   "decisionDate": "2026-11-30",
   "tradeDate": "2026-12-01",
   "btcDate": "2026-11-30",
@@ -50,7 +48,7 @@
     "asOf": "2026-12-04",
     "assetVol63": {
       "NASDAQ100": 0.9383,
-      "BTC": 0.4129,
+      "BTC": 0.491,
       "UST_IEF": 0.2033,
       "GOLD": 0.7641
     }
@@ -78,10 +76,10 @@
     "BTC": {
       "display": "Bitcoin",
       "leverage": 1,
-      "momentum": -0.3077,
-      "momA": -0.312859,
-      "momB": -0.302541,
-      "trend": -0.013087,
+      "momentum": -0.404833,
+      "momA": -0.409268,
+      "momB": -0.400398,
+      "trend": -0.015438,
       "target": 0.0
     },
     "UST_IEF": {
@@ -136,9 +134,9 @@
       ],
       [
         "1x Bitcoin",
-        -0.3077,
-        -0.013087,
-        0.4129,
+        -0.404833,
+        -0.015438,
+        0.491,
         0.0
       ]
     ],
@@ -757,19 +755,15 @@
     ]
   },
   "freshness": {
-    "QQQ": {
-      "last": "2026-12-04",
-      "fresh": true
-    },
     "^NDX": {
       "last": "2026-12-04",
       "fresh": true
     },
-    "BTC-USD": {
-      "last": "2026-12-03",
-      "fresh": false
+    "QQQ": {
+      "last": "2026-12-04",
+      "fresh": true
     },
-    "TLT": {
+    "BTC-USD": {
       "last": "2026-12-04",
       "fresh": true
     },
@@ -777,11 +771,15 @@
       "last": "2026-12-04",
       "fresh": true
     },
-    "GLD": {
+    "TLT": {
       "last": "2026-12-04",
       "fresh": true
     },
     "GC=F": {
+      "last": "2026-12-04",
+      "fresh": true
+    },
+    "GLD": {
       "last": "2026-12-04",
       "fresh": true
     }
