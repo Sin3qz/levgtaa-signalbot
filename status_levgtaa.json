@@ -2,7 +2,7 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-05T09:01:31.077707+01:00",
+  "updated": "2026-12-06T01:36:27.347727+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-12-04",
@@ -13,6 +13,7 @@
   "btcDate": "2026-11-30",
   "btcTarget": "2026-11-30",
   "btcFinal": true,
+  "btcFallback": false,
   "nextDecision": "2026-12-31",
   "nextRebalance": "2027-01-04",
   "changedToday": false,
@@ -767,11 +768,11 @@
       "last": "2026-12-04",
       "fresh": true
     },
-    "IEF": {
+    "TLT": {
       "last": "2026-12-04",
       "fresh": true
     },
-    "TLT": {
+    "IEF": {
       "last": "2026-12-04",
       "fresh": true
     },
