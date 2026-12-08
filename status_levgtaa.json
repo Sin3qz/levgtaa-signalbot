@@ -2,12 +2,19 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-07T01:41:58.659436+01:00",
+  "updated": "2026-12-08T02:49:35.834583+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-12-04",
-  "needsRetry": false,
-  "dataWarnings": [],
+  "needsRetry": true,
+  "dataWarnings": [
+    "Bitcoin (BTC-USD): letzter Kurs 06.12.2026 (erwartet 07.12.2026)",
+    "Gold (GC=F): letzter Kurs 04.12.2026 (erwartet 07.12.2026)",
+    "Gold (GLD): letzter Kurs 04.12.2026 (erwartet 07.12.2026)",
+    "Nasdaq (QQQ): letzter Kurs 04.12.2026 (erwartet 07.12.2026)",
+    "UST (IEF): letzter Kurs 04.12.2026 (erwartet 07.12.2026)",
+    "UST (TLT): letzter Kurs 04.12.2026 (erwartet 07.12.2026)"
+  ],
   "decisionDate": "2026-11-30",
   "tradeDate": "2026-12-01",
   "btcDate": "2026-11-30",
@@ -77,10 +84,10 @@
     "BTC": {
       "display": "Bitcoin",
       "leverage": 1,
-      "momentum": -0.435537,
-      "momA": -0.439743,
-      "momB": -0.43133,
-      "trend": -0.016182,
+      "momentum": -0.391047,
+      "momA": -0.395585,
+      "momB": -0.386509,
+      "trend": -0.015104,
       "target": 0.0
     },
     "UST_IEF": {
@@ -135,8 +142,8 @@
       ],
       [
         "1x Bitcoin",
-        -0.435537,
-        -0.016182,
+        -0.391047,
+        -0.015104,
         0.491,
         0.0
       ]
@@ -758,31 +765,31 @@
   "freshness": {
     "QQQ": {
       "last": "2026-12-04",
-      "fresh": true
+      "fresh": false
     },
     "^NDX": {
-      "last": "2026-12-04",
+      "last": "2026-12-07",
       "fresh": true
     },
     "BTC-USD": {
-      "last": "2026-12-05",
-      "fresh": true
+      "last": "2026-12-06",
+      "fresh": false
     },
     "TLT": {
       "last": "2026-12-04",
-      "fresh": true
+      "fresh": false
     },
     "IEF": {
       "last": "2026-12-04",
-      "fresh": true
+      "fresh": false
     },
     "GLD": {
       "last": "2026-12-04",
-      "fresh": true
+      "fresh": false
     },
     "GC=F": {
       "last": "2026-12-04",
-      "fresh": true
+      "fresh": false
     }
   },
   "firstDates": {
