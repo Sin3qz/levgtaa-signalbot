@@ -2,7 +2,7 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-15T04:44:20.903490+01:00",
+  "updated": "2026-12-15T07:41:08.219123+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-12-14",
@@ -778,11 +778,11 @@
       "last": "2026-12-14",
       "fresh": true
     },
-    "GC=F": {
+    "GLD": {
       "last": "2026-12-14",
       "fresh": true
     },
-    "GLD": {
+    "GC=F": {
       "last": "2026-12-14",
       "fresh": true
     }
