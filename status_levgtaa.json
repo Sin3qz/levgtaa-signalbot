@@ -2,7 +2,7 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-16T09:24:17.699172+01:00",
+  "updated": "2026-12-16T10:51:38.899934+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-12-14",
@@ -762,11 +762,11 @@
     ]
   },
   "freshness": {
-    "^NDX": {
+    "QQQ": {
       "last": "2026-12-14",
       "fresh": false
     },
-    "QQQ": {
+    "^NDX": {
       "last": "2026-12-14",
       "fresh": false
     },
@@ -774,11 +774,11 @@
       "last": "2026-12-15",
       "fresh": true
     },
-    "TLT": {
+    "IEF": {
       "last": "2026-12-14",
       "fresh": false
     },
-    "IEF": {
+    "TLT": {
       "last": "2026-12-14",
       "fresh": false
     },
