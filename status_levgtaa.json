@@ -2,13 +2,12 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-16T07:16:40.769139+01:00",
+  "updated": "2026-12-16T09:24:17.699172+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-12-14",
   "needsRetry": true,
   "dataWarnings": [
-    "Bitcoin (BTC-USD): letzter Kurs 14.12.2026 (erwartet 15.12.2026)",
     "Gold (GLD): letzter Kurs 14.12.2026 (erwartet 15.12.2026)",
     "Nasdaq (QQQ): letzter Kurs 14.12.2026 (erwartet 15.12.2026)",
     "Nasdaq (^NDX): letzter Kurs 14.12.2026 (erwartet 15.12.2026)",
@@ -763,17 +762,17 @@
     ]
   },
   "freshness": {
-    "QQQ": {
-      "last": "2026-12-14",
-      "fresh": false
-    },
     "^NDX": {
       "last": "2026-12-14",
       "fresh": false
     },
-    "BTC-USD": {
+    "QQQ": {
       "last": "2026-12-14",
       "fresh": false
+    },
+    "BTC-USD": {
+      "last": "2026-12-15",
+      "fresh": true
     },
     "TLT": {
       "last": "2026-12-14",
@@ -783,13 +782,13 @@
       "last": "2026-12-14",
       "fresh": false
     },
-    "GLD": {
-      "last": "2026-12-14",
-      "fresh": false
-    },
     "GC=F": {
       "last": "2026-12-15",
       "fresh": true
+    },
+    "GLD": {
+      "last": "2026-12-14",
+      "fresh": false
     }
   },
   "firstDates": {
