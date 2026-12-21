@@ -2,7 +2,7 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-20T11:52:37.416614+01:00",
+  "updated": "2026-12-21T14:03:22.760274+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-12-18",
@@ -77,10 +77,10 @@
     "BTC": {
       "display": "Bitcoin",
       "leverage": 1,
-      "momentum": -0.374328,
-      "momA": -0.357006,
-      "momB": -0.39165,
-      "trend": -0.135484,
+      "momentum": -0.382847,
+      "momA": -0.36576,
+      "momB": -0.399933,
+      "trend": -0.135698,
       "target": 0.0
     },
     "UST_IEF": {
@@ -135,8 +135,8 @@
       ],
       [
         "1x Bitcoin",
-        -0.374328,
-        -0.135484,
+        -0.382847,
+        -0.135698,
         0.4991,
         0.0
       ]
@@ -756,16 +756,16 @@
     ]
   },
   "freshness": {
-    "^NDX": {
-      "last": "2026-12-18",
-      "fresh": true
-    },
     "QQQ": {
       "last": "2026-12-18",
       "fresh": true
     },
+    "^NDX": {
+      "last": "2026-12-18",
+      "fresh": true
+    },
     "BTC-USD": {
-      "last": "2026-12-19",
+      "last": "2026-12-20",
       "fresh": true
     },
     "IEF": {
