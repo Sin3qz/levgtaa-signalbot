@@ -2,10 +2,10 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-22T09:01:41.350689+01:00",
+  "updated": "2026-12-23T00:35:05.667909+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
-  "asOf": "2026-12-21",
+  "asOf": "2026-12-22",
   "needsRetry": false,
   "dataWarnings": [],
   "decisionDate": "2026-11-30",
@@ -46,12 +46,12 @@
       0.0
     ],
     "holdingNowMean": 0.0,
-    "asOf": "2026-12-21",
+    "asOf": "2026-12-22",
     "assetVol63": {
-      "NASDAQ100": 0.9923,
-      "BTC": 0.4991,
-      "UST_IEF": 0.1942,
-      "GOLD": 0.8049
+      "NASDAQ100": 0.9939,
+      "BTC": 0.5232,
+      "UST_IEF": 0.1829,
+      "GOLD": 0.7998
     }
   },
   "allocation": [
@@ -68,37 +68,37 @@
     "NASDAQ100": {
       "display": "Nasdaq 100",
       "leverage": 3,
-      "momentum": -0.001239,
-      "momA": 0.006378,
-      "momB": -0.008855,
-      "trend": -0.054291,
+      "momentum": -0.007457,
+      "momA": 0.007873,
+      "momB": -0.022787,
+      "trend": -0.054845,
       "target": 0.0
     },
     "BTC": {
       "display": "Bitcoin",
       "leverage": 1,
-      "momentum": -0.394017,
-      "momA": -0.376771,
-      "momB": -0.411263,
-      "trend": -0.147173,
+      "momentum": -0.384855,
+      "momA": -0.36344,
+      "momB": -0.40627,
+      "trend": -0.158266,
       "target": 0.0
     },
     "UST_IEF": {
       "display": "US-Treasury 7-10y",
       "leverage": 3,
-      "momentum": -0.02819,
-      "momA": -0.023672,
-      "momB": -0.032709,
-      "trend": -0.008897,
+      "momentum": -0.029165,
+      "momA": -0.02662,
+      "momB": -0.031711,
+      "trend": -0.009051,
       "target": 0.0
     },
     "GOLD": {
       "display": "Gold",
       "leverage": 3,
-      "momentum": -0.135818,
-      "momA": -0.118338,
-      "momB": -0.153298,
-      "trend": -0.105316,
+      "momentum": -0.122676,
+      "momA": -0.100888,
+      "momB": -0.144464,
+      "trend": -0.10637,
       "target": 0.0
     }
   },
@@ -114,30 +114,30 @@
     "rows": [
       [
         "3x Nasdaq",
-        -0.001239,
-        -0.054291,
-        0.9923,
+        -0.007457,
+        -0.054845,
+        0.9939,
         0.0
       ],
       [
         "3x UST",
-        -0.02819,
-        -0.008897,
-        0.1942,
+        -0.029165,
+        -0.009051,
+        0.1829,
         0.0
       ],
       [
         "3x Gold",
-        -0.135818,
-        -0.105316,
-        0.8049,
+        -0.122676,
+        -0.10637,
+        0.7998,
         0.0
       ],
       [
         "1x Bitcoin",
-        -0.394017,
-        -0.147173,
-        0.4991,
+        -0.384855,
+        -0.158266,
+        0.5232,
         0.0
       ]
     ],
@@ -757,31 +757,31 @@
   },
   "freshness": {
     "QQQ": {
-      "last": "2026-12-21",
+      "last": "2026-12-22",
       "fresh": true
     },
     "^NDX": {
-      "last": "2026-12-21",
+      "last": "2026-12-22",
       "fresh": true
     },
     "BTC-USD": {
-      "last": "2026-12-21",
-      "fresh": true
-    },
-    "IEF": {
-      "last": "2026-12-21",
+      "last": "2026-12-22",
       "fresh": true
     },
     "TLT": {
-      "last": "2026-12-21",
+      "last": "2026-12-22",
+      "fresh": true
+    },
+    "IEF": {
+      "last": "2026-12-22",
       "fresh": true
     },
     "GLD": {
-      "last": "2026-12-21",
+      "last": "2026-12-22",
       "fresh": true
     },
     "GC=F": {
-      "last": "2026-12-21",
+      "last": "2026-12-22",
       "fresh": true
     }
   },
