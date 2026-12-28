@@ -2,7 +2,7 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-27T12:50:37.048716+01:00",
+  "updated": "2026-12-28T15:23:42.062789+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-12-24",
@@ -77,10 +77,10 @@
     "BTC": {
       "display": "Bitcoin",
       "leverage": 1,
-      "momentum": -0.321699,
-      "momA": -0.300728,
-      "momB": -0.34267,
-      "trend": -0.17927,
+      "momentum": -0.322533,
+      "momA": -0.301589,
+      "momB": -0.343478,
+      "trend": -0.17929,
       "target": 0.0
     },
     "UST_IEF": {
@@ -88,17 +88,17 @@
       "leverage": 3,
       "momentum": -0.027338,
       "momA": -0.025494,
-      "momB": -0.029181,
+      "momB": -0.029182,
       "trend": -0.009206,
       "target": 0.0
     },
     "GOLD": {
       "display": "Gold",
       "leverage": 3,
-      "momentum": -0.129024,
-      "momA": -0.106998,
-      "momB": -0.151049,
-      "trend": -0.10893,
+      "momentum": -0.130169,
+      "momA": -0.108172,
+      "momB": -0.152165,
+      "trend": -0.108956,
       "target": 0.0
     }
   },
@@ -128,15 +128,15 @@
       ],
       [
         "3x Gold",
-        -0.129024,
-        -0.10893,
+        -0.130169,
+        -0.108956,
         0.8008,
         0.0
       ],
       [
         "1x Bitcoin",
-        -0.321699,
-        -0.17927,
+        -0.322533,
+        -0.17929,
         0.5327,
         0.0
       ]
@@ -765,22 +765,22 @@
       "fresh": true
     },
     "BTC-USD": {
-      "last": "2026-12-26",
-      "fresh": true
-    },
-    "IEF": {
-      "last": "2026-12-24",
+      "last": "2026-12-27",
       "fresh": true
     },
     "TLT": {
       "last": "2026-12-24",
       "fresh": true
     },
-    "GLD": {
+    "IEF": {
       "last": "2026-12-24",
       "fresh": true
     },
     "GC=F": {
+      "last": "2026-12-24",
+      "fresh": true
+    },
+    "GLD": {
       "last": "2026-12-24",
       "fresh": true
     }
