@@ -2,18 +2,13 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-29T02:13:38.373297+01:00",
+  "updated": "2026-12-29T04:06:40.690289+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
-  "asOf": "2026-12-24",
+  "asOf": "2026-12-28",
   "needsRetry": true,
   "dataWarnings": [
-    "Bitcoin (BTC-USD): letzter Kurs 27.12.2026 (erwartet 28.12.2026)",
-    "Gold (GC=F): letzter Kurs 24.12.2026 (erwartet 28.12.2026)",
-    "Gold (GLD): letzter Kurs 24.12.2026 (erwartet 28.12.2026)",
-    "Nasdaq (QQQ): letzter Kurs 24.12.2026 (erwartet 28.12.2026)",
-    "UST (IEF): letzter Kurs 24.12.2026 (erwartet 28.12.2026)",
-    "UST (TLT): letzter Kurs 24.12.2026 (erwartet 28.12.2026)"
+    "Bitcoin (BTC-USD): letzter Kurs 27.12.2026 (erwartet 28.12.2026)"
   ],
   "decisionDate": "2026-11-30",
   "tradeDate": "2026-12-01",
@@ -53,12 +48,12 @@
       0.0
     ],
     "holdingNowMean": 0.0,
-    "asOf": "2026-12-24",
+    "asOf": "2026-12-28",
     "assetVol63": {
-      "NASDAQ100": 0.9972,
-      "BTC": 0.5327,
-      "UST_IEF": 0.1785,
-      "GOLD": 0.8008
+      "NASDAQ100": 0.9957,
+      "BTC": 0.5344,
+      "UST_IEF": 0.1753,
+      "GOLD": 0.7707
     }
   },
   "allocation": [
@@ -75,37 +70,37 @@
     "NASDAQ100": {
       "display": "Nasdaq 100",
       "leverage": 3,
-      "momentum": 8.2e-05,
-      "momA": 0.009822,
-      "momB": -0.009657,
-      "trend": -0.055913,
+      "momentum": -0.005982,
+      "momA": 0.005171,
+      "momB": -0.017136,
+      "trend": -0.054764,
       "target": 0.0
     },
     "BTC": {
       "display": "Bitcoin",
       "leverage": 1,
-      "momentum": -0.322533,
-      "momA": -0.301589,
-      "momB": -0.343478,
-      "trend": -0.17929,
+      "momentum": -0.323376,
+      "momA": -0.30354,
+      "momB": -0.343212,
+      "trend": -0.18882,
       "target": 0.0
     },
     "UST_IEF": {
       "display": "US-Treasury 7-10y",
       "leverage": 3,
-      "momentum": -0.027338,
-      "momA": -0.025494,
-      "momB": -0.029181,
-      "trend": -0.009206,
+      "momentum": -0.027767,
+      "momA": -0.027146,
+      "momB": -0.028388,
+      "trend": -0.009485,
       "target": 0.0
     },
     "GOLD": {
       "display": "Gold",
       "leverage": 3,
-      "momentum": -0.130169,
-      "momA": -0.108172,
-      "momB": -0.152165,
-      "trend": -0.108956,
+      "momentum": -0.126924,
+      "momA": -0.106073,
+      "momB": -0.147775,
+      "trend": -0.111125,
       "target": 0.0
     }
   },
@@ -121,30 +116,30 @@
     "rows": [
       [
         "3x Nasdaq",
-        8.2e-05,
-        -0.055913,
-        0.9972,
+        -0.005982,
+        -0.054764,
+        0.9957,
         0.0
       ],
       [
         "3x UST",
-        -0.027338,
-        -0.009206,
-        0.1785,
+        -0.027767,
+        -0.009485,
+        0.1753,
         0.0
       ],
       [
         "3x Gold",
-        -0.130169,
-        -0.108956,
-        0.8008,
+        -0.126924,
+        -0.111125,
+        0.7707,
         0.0
       ],
       [
         "1x Bitcoin",
-        -0.322533,
-        -0.17929,
-        0.5327,
+        -0.323376,
+        -0.18882,
+        0.5344,
         0.0
       ]
     ],
@@ -763,33 +758,33 @@
     ]
   },
   "freshness": {
-    "^NDX": {
+    "QQQ": {
       "last": "2026-12-28",
       "fresh": true
     },
-    "QQQ": {
-      "last": "2026-12-24",
-      "fresh": false
+    "^NDX": {
+      "last": "2026-12-28",
+      "fresh": true
     },
     "BTC-USD": {
       "last": "2026-12-27",
       "fresh": false
     },
     "IEF": {
-      "last": "2026-12-24",
-      "fresh": false
+      "last": "2026-12-28",
+      "fresh": true
     },
     "TLT": {
-      "last": "2026-12-24",
-      "fresh": false
-    },
-    "GC=F": {
-      "last": "2026-12-24",
-      "fresh": false
+      "last": "2026-12-28",
+      "fresh": true
     },
     "GLD": {
-      "last": "2026-12-24",
-      "fresh": false
+      "last": "2026-12-28",
+      "fresh": true
+    },
+    "GC=F": {
+      "last": "2026-12-28",
+      "fresh": true
     }
   },
   "firstDates": {
