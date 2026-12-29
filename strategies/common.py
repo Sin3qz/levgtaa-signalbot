@@ -221,6 +221,62 @@ def check_series(label, raw, grid, us_market=True, jump=0.30, lookback=260, cryp
     return fresh, (last.isoformat() if last else None), warns
 
 
+
+def guard_tr(label, adj, ref, grid, max_day=0.03, max_12m=0.05, warn_day=0.015, lookback=260):
+    """Plausibilitaet einer dividendenbereinigten ETF-Reihe (adj, z. B. QQQ) gegen ihren Kursindex (ref, z. B. ^NDX),
+    beide US-Handelstage. Die Bereinigung verschiebt die Tagesrendite nur am Ex-Tag um die Ausschuettung (QQQ vs ^NDX
+    2010-2026: max. 1,6 % an einem Tag, sonst < 1 %) und die 12-Monats-Rendite um Dividende minus Kosten (-0,6 bis +3,1 Pp.).
+    -> (ok, warns). ok = False (-> Ersatzreihe), wenn am juengsten gemeinsamen Tag die Tagesrenditen mehr als max_day
+    oder die 12-Monats-Renditen mehr als max_12m auseinanderliegen (fehlende/fehlerhafte Bereinigung, falscher Kurs).
+    Aeltere Tagesabweichungen > warn_day werden nur gemeldet."""
+    warns = []
+    if adj is None or ref is None:
+        return True, warns
+    g = grid[-(lookback + 260):]
+    a = oncal(adj.dropna(), g); r = oncal(ref.dropna(), g)
+    both = a.notna() & r.notna()
+    a, r = a[both], r[both]
+    if len(a) < 260:
+        return True, warns
+    d = (a.pct_change() - r.pct_change()).dropna()
+    ok = True
+    if abs(d.iloc[-1]) > max_day:
+        ok = False
+        warns.append(f"{label}: Tagesrendite {de(d.index[-1])} weicht um {d.iloc[-1]*100:+.1f} Pp. vom Index ab")
+    old = d.iloc[-lookback:-1]
+    big = old[old.abs() > warn_day]
+    if len(big):
+        warns.append(f"{label}: {len(big)} Tag(e) mit Abweichung > {warn_day*100:.1f} Pp. zum Index (zuletzt {de(big.index[-1])})")
+    y = (a.iloc[-1] / a.iloc[-253] - 1) - (r.iloc[-1] / r.iloc[-253] - 1)
+    if abs(y) > max_12m:
+        ok = False
+        warns.append(f"{label}: 12-Monats-Rendite weicht um {y*100:+.1f} Pp. vom Index ab (erwartet ~0-3 Pp. Dividende)")
+    return ok, warns
+
+
+def pick_signal(label, new, old, grid, check_new, check_old, guard=True):
+    """Rueckfallebene je Baustein: neue (bereinigte) Signalreihe, sonst die bisherige Reihe.
+    check_new/check_old: kwargs fuer check_series. -> dict(ticker='new'|'old', fresh, warns, fr, fallback, reason)
+      1. neue Reihe geladen, frisch, vollstaendig (check_series) und plausibel zum Index (guard_tr) -> neue Reihe
+      2. sonst bisherige Reihe, wenn sie frisch ist -> Ersatz (fallback=True, Warnung im Status und in der Meldung)
+      3. sonst keine Entscheidung (fresh=False -> Retry), wie bisher bei veralteten Kursen."""
+    (tn, sn), (to, so) = new, old
+    fr, warns = {}, []
+    fn, lastn, wn = check_series(f"{label} ({tn})", sn, grid, **check_new) if sn is not None else (False, None, [f"{label} ({tn}): nicht geladen"])
+    fr[tn] = {"last": lastn, "fresh": bool(fn)}
+    fo, wo = False, []
+    if so is not None:
+        fo, lasto, wo = check_series(f"{label} ({to})", so, grid, **check_old)
+        fr[to] = {"last": lasto, "fresh": bool(fo)}
+    gok, gw = (guard_tr(f"{label} ({tn} vs {to})", sn, so, grid) if (guard and fn and fo) else (True, []))
+    if fn and gok:
+        return dict(ticker="new", fresh=True, warns=wn + gw, fr=fr, fallback=False, reason="")
+    reason = "; ".join(w.split(" — ")[0] for w in (wn if not fn else []) + (gw if not gok else [])) or "Prüfung nicht bestanden"
+    if fo:
+        return dict(ticker="old", fresh=True, fr=fr, fallback=True, reason=reason,
+                    warns=[f"ERSATZ: {label}-Signal heute aus {to} statt {tn} ({reason})"] + wo)
+    return dict(ticker="new" if sn is not None else "old", fresh=False, fr=fr, fallback=False, reason=reason, warns=wn + wo + gw)
+
 def merge_first(prev, cur):
     """Frueheste je gesehene Startdaten behalten (eine abgeschnittene Antwort ueberschreibt sie nicht)."""
     out = dict(prev or {})

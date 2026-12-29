@@ -39,3 +39,7 @@ jobs:
           pip install $PKGS || (sleep 30 && pip install $PKGS)
       - name: Selbsttest
         run: python3 neu/tests/selftest.py neu ${{ github.event_name == 'pull_request' && 'main' || '' }}
+      - name: Rueckfallebenen (QQQ <-> ^NDX)
+        if: always()
+        working-directory: neu
+        run: python3 tests/test_fallback.py
