@@ -56,6 +56,7 @@ BTC_COL = AL.index("BTC")
 ALT = {m["signal"]: m["signal_old"] for m in ASSETS.values() if m.get("signal_old")}   # neue Reihe -> bisherige Reihe
 SIG_OLD = {}          # Baustein -> bisherige Signalreihe auf dem Gitter (Entscheidungen vor SIGNAL_SWITCH); von prepare gesetzt
 SIG_SOURCE = {}       # Baustein -> heute verwendeter Signal-Ticker (+ Ersatz-Kennzeichen); von prepare gesetzt
+SIG_OLD_T = {}        # Baustein -> Ticker der Reihe in SIG_OLD (Altreihe, oder die neue, wenn die Altreihe fehlt)
 
 
 def load_data(fetch=U.fetch_close):
@@ -79,7 +80,7 @@ def load_data(fetch=U.fetch_close):
 
 
 def prepare(raw):
-    global SIG_OLD, SIG_SOURCE
+    global SIG_OLD, SIG_SOURCE, SIG_OLD_T
     prev_first = U.load_json(STATUS_FILE).get("firstDates", {})         # Erkennung abgeschnittener Yahoo-Antworten
     grid0 = U.build_grid(GRID_START)
     use, fresh, warns, fb_warns, fr = {}, True, [], [], {}
@@ -97,14 +98,16 @@ def prepare(raw):
         SIG_SOURCE[a] = dict(ticker=use[a], fallback=pk["fallback"], reason=pk["reason"])
     grid = U.build_grid(GRID_START, us_series=[raw[use[a]] for a in AL if not ASSETS[a].get("crypto")])
     P = pd.DataFrame({a: U.oncal(raw[use[a]], grid) for a in AL})
-    SIG_OLD = {}
+    SIG_OLD, SIG_OLD_T = {}, {}
     for a in AL:                                                        # Altreihe fuer Entscheidungen vor SIGNAL_SWITCH
         o = ASSETS[a].get("signal_old")
         if o:
             if raw.get(o) is not None:
                 SIG_OLD[a] = U.oncal(raw[o], grid)
+                SIG_OLD_T[a] = o
             else:
                 SIG_OLD[a] = P[a]
+                SIG_OLD_T[a] = use[a]
                 warns.append(f"{ASSETS[a]['short']}: {o} nicht geladen – Entscheidungen vor {U.de(pd.Timestamp(SIGNAL_SWITCH))} "
                              f"mit {use[a]} nachgerechnet (Anzeige der Historie, heutiges Signal unberührt)")
     ret_t = {a: (use[a] if ASSETS[a]["ret"] == ASSETS[a]["signal"] else ASSETS[a]["ret"]) for a in AL}
@@ -185,6 +188,14 @@ def _signal_frame(P, old):
     for a, s_ in SIG_OLD.items():
         Q[a] = s_.reindex(P.index).values
     return Q
+
+
+def signals_for(P, day):
+    """Kursreihen und Ticker je Baustein, mit denen die Entscheidung am Tag `day` gerechnet wird (vor SIGNAL_SWITCH die
+    Altreihen) -> (P_day, {Baustein: Ticker}). Fuer Anzeigen/Erklaerungen ausserhalb des Bots (Dashboard)."""
+    old = pd.Timestamp(day) < pd.Timestamp(SIGNAL_SWITCH)
+    tick = {a: (SIG_OLD_T[a] if (old and a in SIG_OLD_T) else SIG_SOURCE.get(a, {}).get("ticker", ASSETS[a]["signal"])) for a in AL}
+    return _signal_frame(P, old), tick
 
 
 def _weights(P, rows):
