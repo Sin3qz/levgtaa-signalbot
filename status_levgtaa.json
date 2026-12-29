@@ -2,7 +2,7 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-29T04:06:40.690289+01:00",
+  "updated": "2026-12-29T07:31:53.394138+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-12-28",
@@ -70,7 +70,7 @@
     "NASDAQ100": {
       "display": "Nasdaq 100",
       "leverage": 3,
-      "momentum": -0.005982,
+      "momentum": -0.005983,
       "momA": 0.005171,
       "momB": -0.017136,
       "trend": -0.054764,
@@ -116,7 +116,7 @@
     "rows": [
       [
         "3x Nasdaq",
-        -0.005982,
+        -0.005983,
         -0.054764,
         0.9957,
         0.0
@@ -778,11 +778,11 @@
       "last": "2026-12-28",
       "fresh": true
     },
-    "GLD": {
+    "GC=F": {
       "last": "2026-12-28",
       "fresh": true
     },
-    "GC=F": {
+    "GLD": {
       "last": "2026-12-28",
       "fresh": true
     }
