@@ -4,7 +4,7 @@
 #
 #  Korb: Nasdaq 100, Bitcoin, US-Staatsanleihen, Gold — kein WTI.
 #  Invest-Hebel (Produkt): 3x Nasdaq 100, 1x Bitcoin, 3x US-Treasury 7-10y (IEF), 3x Gold.
-#  Signale IMMER auf 1x-Kursen (wie im Backtest: ^NDX, BTC-USD, TLT, GC=F). Das Anleihe-Signal bleibt TLT
+#  Signale IMMER auf 1x-Kursen (QQQ ab 12/2026, davor ^NDX; BTC-USD, TLT, GC=F). Das Anleihe-Signal bleibt TLT
 #  (Runde 33: Signal TLT und Signal IEF bei 3x IEF statistisch gleichwertig, Bootstrap P 0,33; TLT = freigegebenes
 #  Signal, auf dem alle Parameter bestimmt wurden). Vola fuer das Vol-Target aus IEF x 3 (= gehandeltes Produkt).
 #
@@ -52,7 +52,7 @@ STRAT_KEY = "levgtaa"
 
 # Reihenfolge = Spaltenreihenfolge im Backtest (bestimmt Gleichstands-Regel)
 ASSETS = {
-    "NASDAQ100": dict(signal="^NDX", ret="QQQ", leverage=3, display="Nasdaq 100", short="Nasdaq",
+    "NASDAQ100": dict(signal="QQQ", signal_old="^NDX", ret="QQQ", leverage=3, display="Nasdaq 100", short="Nasdaq",
                       product="WisdomTree NASDAQ 100 3x Daily Leveraged", isin="IE00BLRPRL42"),
     "BTC":       dict(signal="BTC-USD", ret="BTC-USD", leverage=1, display="Bitcoin", short="Bitcoin",
                       product="iShares Bitcoin ETP", isin="XS2940466316", crypto=True),
@@ -66,6 +66,12 @@ RANKINGS = {"MoM 1/3/6/12": (1, 3, 6, 12), "MoM 3/6/12": (3, 6, 12)}
 SMA_SHORT = 35                          # ab Monatsentscheidung 30.11.2026 (endgueltig 30.11.2026)
 SMA_LONG = list(range(125, 226))        # 125..225, 1er-Schritte (101 Laengen), unveraendert
 PARAM_SWITCH = "2026-10-31"             # ab diesem Tag die Parameter oben (erste Monatsentscheidung 30.11.2026), davor OLD_PARAMS
+# Nasdaq-Signal mit Dividenden (Total Return): ab SIGNAL_SWITCH QQQ (dividendenbereinigt wie TLT, damit der Momentum-Vergleich fair ist),
+# davor ^NDX (reiner Kursindex, startete im Momentum-Vergleich um die Dividende ~0,6 % p. a. benachteiligt).
+# Erste Entscheidung mit QQQ: Monatsschluss 31.12.2026; alle frueheren Entscheidungen bleiben unveraendert (^NDX).
+# Rueckfallebene (common.pick_signal): QQQ fehlt/veraltet/abgeschnitten/unplausibel zu ^NDX -> heute ^NDX (Ersatz, gemeldet).
+# Backtest 1987-12/2026 (STUDIE.md im Dashboard-Repo): Sortino 1,191 vs. 1,177, Bootstrap P(besser) 92 %, 15 von 21 Tranchen.
+SIGNAL_SWITCH = "2026-12-01"
 OLD_PARAMS = ({"MoM 1/3/6/9": (1, 3, 6, 9), "MoM 3/6/12": (3, 6, 12)}, list(range(125, 226)), 30)   # (Ranglisten, SMA_LONG, SMA_SHORT)
 TILT = (0.40, 0.60)                     # Platz 1, Platz 2
 SLOTFLOOR = 0.50                        # nur ein Asset zulaessig -> max(40 %, 50 %)

@@ -28,7 +28,7 @@ from . import common as U
 from . import momentum_core as MC
 from .constants import (STRAT_NAME, STRAT_LONG, STRAT_KEY, ASSETS, RANKINGS, SMA_SHORT, SMA_LONG,
                         TILT, VT_TARGET, VT_WINDOWS, GRID_START, HISTORY_START, TRY_COUNT,
-                        NTFY_LATE_DAYS, INFO_FOOTER, MIN_ROWS, PARAM_SWITCH, OLD_PARAMS)
+                        NTFY_LATE_DAYS, INFO_FOOTER, MIN_ROWS, PARAM_SWITCH, OLD_PARAMS, SIGNAL_SWITCH)
 
 STATUS_FILE = f"status_{STRAT_KEY}.json"
 NOTIFY_FILE = f"notify_state_{STRAT_KEY}.json"
@@ -53,27 +53,72 @@ BTC_COL = AL.index("BTC")
 # ==========================================================================
 #  Daten
 # ==========================================================================
+ALT = {m["signal"]: m["signal_old"] for m in ASSETS.values() if m.get("signal_old")}   # neue Reihe -> bisherige Reihe
+SIG_OLD = {}          # Baustein -> bisherige Signalreihe auf dem Gitter (Entscheidungen vor SIGNAL_SWITCH); von prepare gesetzt
+SIG_SOURCE = {}       # Baustein -> heute verwendeter Signal-Ticker (+ Ersatz-Kennzeichen); von prepare gesetzt
+
+
 def load_data(fetch=U.fetch_close):
-    tickers = sorted({m["signal"] for m in ASSETS.values()} | {m["ret"] for m in ASSETS.values()})
-    return {t: fetch(t, TRY_COUNT) for t in tickers}
+    """Alle Reihen laden. Fuer Bausteine mit Rueckfallebene (QQQ <-> ^NDX) bricht ein Ladefehler nicht ab, solange
+    eine der beiden Reihen da ist (prepare waehlt dann die verfuegbare und meldet den Ersatz)."""
+    tickers = sorted({m["signal"] for m in ASSETS.values()} | {m["ret"] for m in ASSETS.values()} | set(ALT.values()))
+    pair = {**{k: v for k, v in ALT.items()}, **{v: k for k, v in ALT.items()}}
+    raw = {}
+    for t in tickers:
+        try:
+            raw[t] = fetch(t, TRY_COUNT)
+        except Exception as e:
+            if t not in pair:
+                raise
+            print(f"{t} nicht geladen ({e}) – Rueckfallebene {pair[t]}")
+            raw[t] = None
+    for a, b in ALT.items():
+        if raw.get(a) is None and raw.get(b) is None:
+            raise RuntimeError(f"Weder {a} noch {b} geladen.")
+    return raw
 
 
 def prepare(raw):
+    global SIG_OLD, SIG_SOURCE
     prev_first = U.load_json(STATUS_FILE).get("firstDates", {})         # Erkennung abgeschnittener Yahoo-Antworten
-    grid = U.build_grid(GRID_START, us_series=[raw[ASSETS[a]["signal"]] for a in AL if not ASSETS[a].get("crypto")])
-    P = pd.DataFrame({a: U.oncal(raw[ASSETS[a]["signal"]], grid) for a in AL})
-    RET = pd.DataFrame({a: U.oncal(raw[ASSETS[a]["ret"]], grid).pct_change() * ASSETS[a]["leverage"] for a in AL})
-    fresh, warns, fr = True, [], {}
-    for a in AL:
+    grid0 = U.build_grid(GRID_START)
+    use, fresh, warns, fb_warns, fr = {}, True, [], [], {}
+    for a in AL:                                                        # 1) Signalreihe je Baustein waehlen (Rueckfallebene)
+        m = ASSETS[a]; t = m["signal"]
+        if not m.get("signal_old"):
+            use[a] = t; continue
+        kw = dict(us_market=True, index_level=False, min_rows=MIN_ROWS, prev_first=prev_first.get(t))
+        kwo = dict(us_market=True, index_level=m["signal_old"].startswith("^"), min_rows=MIN_ROWS,
+                   prev_first=prev_first.get(m["signal_old"]))
+        pk = U.pick_signal(m["short"], (t, raw.get(t)), (m["signal_old"], raw.get(m["signal_old"])), grid0, kw, kwo)
+        use[a] = t if pk["ticker"] == "new" else m["signal_old"]
+        fr.update(pk["fr"]); fresh &= pk["fresh"]
+        (fb_warns if pk["fallback"] else warns).extend(pk["warns"])
+        SIG_SOURCE[a] = dict(ticker=use[a], fallback=pk["fallback"], reason=pk["reason"])
+    grid = U.build_grid(GRID_START, us_series=[raw[use[a]] for a in AL if not ASSETS[a].get("crypto")])
+    P = pd.DataFrame({a: U.oncal(raw[use[a]], grid) for a in AL})
+    SIG_OLD = {}
+    for a in AL:                                                        # Altreihe fuer Entscheidungen vor SIGNAL_SWITCH
+        o = ASSETS[a].get("signal_old")
+        if o:
+            if raw.get(o) is not None:
+                SIG_OLD[a] = U.oncal(raw[o], grid)
+            else:
+                SIG_OLD[a] = P[a]
+                warns.append(f"{ASSETS[a]['short']}: {o} nicht geladen – Entscheidungen vor {U.de(pd.Timestamp(SIGNAL_SWITCH))} "
+                             f"mit {use[a]} nachgerechnet (Anzeige der Historie, heutiges Signal unberührt)")
+    ret_t = {a: (use[a] if ASSETS[a]["ret"] == ASSETS[a]["signal"] else ASSETS[a]["ret"]) for a in AL}
+    RET = pd.DataFrame({a: U.oncal(raw[ret_t[a]], grid).pct_change() * ASSETS[a]["leverage"] for a in AL})
+    for a in AL:                                                        # 2) uebrige Reihen pruefen wie bisher
         m = ASSETS[a]
-        for t in {m["signal"], m["ret"]}:
+        for t in {use[a], ret_t[a]} - set(fr):
             f, last, w = U.check_series(f"{m['short']} ({t})", raw[t], grid,
                                         us_market=not m.get("crypto", False), crypto=m.get("crypto", False),
                                         index_level=t.startswith("^"), min_rows=MIN_ROWS, prev_first=prev_first.get(t))
             fr[t] = {"last": last, "fresh": f}
             fresh &= f
             warns += w
-    return grid, P, RET, (not fresh), sorted(set(warns)), fr
+    return grid, P, RET, (not fresh), fb_warns + sorted(set(warns)), fr
 
 
 # ==========================================================================
@@ -131,15 +176,30 @@ def params_for(day):
     return (RANKINGS, SMA_LONG, SMA_SHORT) if pd.Timestamp(day) >= pd.Timestamp(PARAM_SWITCH) else OLD_PARAMS
 
 
+def _signal_frame(P, old):
+    """Kursreihe fuer Entscheidungen vor SIGNAL_SWITCH: Bausteine mit Altreihe (^NDX) ersetzt, Rest (inkl. Bitcoin-
+    Ersatzwert einer Entscheidungszeile) wie in P."""
+    if not old or not SIG_OLD:
+        return P
+    Q = P.copy()
+    for a, s_ in SIG_OLD.items():
+        Q[a] = s_.reindex(P.index).values
+    return Q
+
+
 def _weights(P, rows):
-    """MC.decision_weights mit den je Entscheidungsdatum gueltigen Parametern. Die Detailwerte je Rangliste stehen nach
-    Position (a, b) unter den aktuellen Namen, damit alle Auswertungen gleich bleiben."""
-    rows = np.asarray(rows, int); new = P.index[rows] >= pd.Timestamp(PARAM_SWITCH); names = list(RANKINGS)
+    """MC.decision_weights mit den je Entscheidungsdatum gueltigen Parametern (PARAM_SWITCH) und Signalreihen
+    (SIGNAL_SWITCH: davor ^NDX, ab dann QQQ). Die Detailwerte je Rangliste stehen nach Position (a, b) unter den
+    aktuellen Namen, damit alle Auswertungen gleich bleiben."""
+    rows = np.asarray(rows, int); day = P.index[rows]; names = list(RANKINGS)
+    newp = day >= pd.Timestamp(PARAM_SWITCH); news = day >= pd.Timestamp(SIGNAL_SWITCH)
     W = np.zeros((len(rows), P.shape[1])); det = {"P1": np.zeros((len(rows), P.shape[1])), "per_ranking": {}}
-    for sel, (rk, Ls, K) in ((~new, OLD_PARAMS), (new, (RANKINGS, SMA_LONG, SMA_SHORT))):
+    groups = ((~newp & ~news, OLD_PARAMS, True), (newp & ~news, (RANKINGS, SMA_LONG, SMA_SHORT), True),
+              (~newp & news, OLD_PARAMS, False), (newp & news, (RANKINGS, SMA_LONG, SMA_SHORT), False))
+    for sel, (rk, Ls, K), old in groups:
         if not sel.any():
             continue
-        Wg, dg = MC.decision_weights(P, rows[sel], rk, Ls, K, TILT)
+        Wg, dg = MC.decision_weights(_signal_frame(P, old), rows[sel], rk, Ls, K, TILT)
         W[sel] = Wg; det["P1"][sel] = dg["P1"]
         for pos, d in enumerate(dg["per_ranking"].values()):
             tgt = det["per_ranking"].setdefault(names[pos], {})
@@ -368,6 +428,11 @@ def run_strategy(raw=None, write_files=True):
         "updated": pd.Timestamp.now(tz=U.TZ).isoformat(),
         "rebalance": "monthly", "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
         "asOf": idx[-1].date().isoformat(), "needsRetry": bool(stale), "dataWarnings": warns,
+        "signalSources": {a: {"ticker": SIG_SOURCE.get(a, {}).get("ticker", ASSETS[a]["signal"]),
+                              "fallback": bool(SIG_SOURCE.get(a, {}).get("fallback", False)),
+                              "reason": SIG_SOURCE.get(a, {}).get("reason", ""),
+                              "switch": SIGNAL_SWITCH if ASSETS[a].get("signal_old") else None,
+                              "before": ASSETS[a].get("signal_old")} for a in AL},
         "decisionDate": dec.isoformat(), "tradeDate": trade.isoformat(),
         # Schlusskurse der Entscheidung: Nasdaq/UST/Gold am NYSE-Tag decisionDate; Bitcoin am juengsten abgeschlossenen
         # UTC-Tag vor dem Handel (btcTarget = Vortag des Handels). btcFinal = false -> Signal vorlaeufig, keine ntfy.

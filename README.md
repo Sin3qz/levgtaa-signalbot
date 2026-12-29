@@ -7,12 +7,12 @@ Discord- und ntfy-Signalbot (GitHub Actions) für die freigegebene **levGTAA**-S
 ## Strategie
 | Baustein | Signal (1x-Kurs, Yahoo) | Rendite/Vola (Yahoo) | Währung | Invest-Produkt (ISIN) |
 |---|---|---|---|---|
-| Nasdaq 100 | `^NDX` (Index) | `QQQ` | USD | 3x — WisdomTree NASDAQ 100 3x Daily Leveraged (IE00BLRPRL42) |
+| Nasdaq 100 | `QQQ` (mit Dividenden; bis 11/2026 `^NDX`) | `QQQ` | USD | 3x — WisdomTree NASDAQ 100 3x Daily Leveraged (IE00BLRPRL42) |
 | Bitcoin | `BTC-USD` | `BTC-USD` | USD | 1x Bitcoin-ETP |
 | US-Treasury 7-10y | `TLT` (adjustiert) | `IEF` (adjustiert) | USD | 3x — WisdomTree US Treasuries 10Y 3x Daily Leveraged (IE00BKT09032) |
 | Gold | `GC=F` (Front-Future) | `GLD` | USD | 3x — WisdomTree Gold 3x Daily Leveraged (IE00B8HGT870) |
 
-Die Signalreihen sind **exakt die des Backtests** (p5data.sig_px: `^NDX`, `BTC-USD`, `TLT`, `GC=F`; alle USD).
+Signalreihen: `QQQ`, `BTC-USD`, `TLT`, `GC=F` (alle USD; Nasdaq bis 30.11.2026 `^NDX` wie im ursprünglichen Backtest).
 **Anleihe:** investiert wird 3x IEF (7–10 Jahre), das Signal (Momentum/SMA-Rangliste) bleibt bewusst auf `TLT`:
 Backtest-Runde 33 zeigt Signal TLT und Signal IEF bei 3x-IEF-Invest als statistisch gleichwertig (Sortino 1,23 vs 1,22,
 z31 3,30 vs 3,28, Bootstrap P 0,33); TLT ist das freigegebene Signal, auf dem alle Parameter bestimmt wurden.
@@ -78,6 +78,14 @@ Settings → Actions → General → Workflow permissions → „Read and write 
 - **Vor jeder Berechnung** je Kursreihe: Datum des letzten Kurses (US: zuletzt erwartete NYSE-Sitzung; Sensex/Xetra/FX:
   max. 4 Kalendertage alt), fehlende Handelstage, Sprünge > 30 %, Mindestlänge der Historie und Vergleich des
   Historienbeginns mit dem letzten Lauf (abgeschnittene Yahoo-Antwort), bei Indizes Schluss = Vortag (Platzhalter).
+- **Signal mit Dividenden und Rückfallebene (ab 01.12.2026, erste Entscheidung 31.12.2026):** Nasdaq-Signal `QQQ`
+  (dividendenbereinigt) statt `^NDX` (Kursindex). Entscheidungen bis 30.11.2026 bleiben unverändert (mit `^NDX` gerechnet).
+  Je Lauf wird `QQQ` geprüft (frisch, vollständig, kein Sprung > 30 %, Historienbeginn) und gegen `^NDX` plausibilisiert:
+  Tagesrendite am jüngsten Tag höchstens 3 Pp. und 12-Monats-Rendite höchstens 5 Pp. Abweichung (normal: < 1 Pp. bzw.
+  −0,6 bis +3,1 Pp. Dividende minus Kosten). Fällt `QQQ` durch oder fehlt, rechnet der Bot **heute mit `^NDX`** (Vol-Target
+  dann ebenfalls aus `^NDX`) und meldet „ERSATZ“ in Status (`signalSources`), Discord und ntfy. Sind beide nicht frisch,
+  gilt wie bisher `needsRetry`. Fehlt `^NDX`, läuft der Bot mit `QQQ` weiter (Historie vor dem Stichtag dann mit `QQQ`, gemeldet).
+  Test: `tests/test_fallback.py` (9 Fälle auf echten Kursen, läuft im Selbsttest-Workflow mit).
 - **Keine Entscheidung und keine ntfy**, wenn eine Prüfung fehlschlägt (veraltet, abgeschnitten, unplausibler Sprung am
   jüngsten Tag, Kalender nicht ladbar): `needsRetry` → 2 Wiederholungen im Abstand von 30 Min, zusätzlich
   **Sicherheitslauf 11:47 UTC** (läuft nur, wenn der Morgenlauf nicht erfolgreich war). Fehlt bei einem US-Signal der
