@@ -2,14 +2,12 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-29T07:31:53.394138+01:00",
+  "updated": "2026-12-29T09:01:51.266014+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-12-28",
-  "needsRetry": true,
-  "dataWarnings": [
-    "Bitcoin (BTC-USD): letzter Kurs 27.12.2026 (erwartet 28.12.2026)"
-  ],
+  "needsRetry": false,
+  "dataWarnings": [],
   "decisionDate": "2026-11-30",
   "tradeDate": "2026-12-01",
   "btcDate": "2026-11-30",
@@ -51,7 +49,7 @@
     "asOf": "2026-12-28",
     "assetVol63": {
       "NASDAQ100": 0.9957,
-      "BTC": 0.5344,
+      "BTC": 0.5327,
       "UST_IEF": 0.1753,
       "GOLD": 0.7707
     }
@@ -79,10 +77,10 @@
     "BTC": {
       "display": "Bitcoin",
       "leverage": 1,
-      "momentum": -0.323376,
-      "momA": -0.30354,
-      "momB": -0.343212,
-      "trend": -0.18882,
+      "momentum": -0.327113,
+      "momA": -0.307387,
+      "momB": -0.34684,
+      "trend": -0.188913,
       "target": 0.0
     },
     "UST_IEF": {
@@ -137,9 +135,9 @@
       ],
       [
         "1x Bitcoin",
-        -0.323376,
-        -0.18882,
-        0.5344,
+        -0.327113,
+        -0.188913,
+        0.5327,
         0.0
       ]
     ],
@@ -758,17 +756,17 @@
     ]
   },
   "freshness": {
-    "QQQ": {
-      "last": "2026-12-28",
-      "fresh": true
-    },
     "^NDX": {
       "last": "2026-12-28",
       "fresh": true
     },
+    "QQQ": {
+      "last": "2026-12-28",
+      "fresh": true
+    },
     "BTC-USD": {
-      "last": "2026-12-27",
-      "fresh": false
+      "last": "2026-12-28",
+      "fresh": true
     },
     "IEF": {
       "last": "2026-12-28",
