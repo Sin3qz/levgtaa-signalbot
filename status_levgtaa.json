@@ -2,14 +2,43 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-29T09:01:51.266014+01:00",
+  "updated": "2026-12-30T12:08:49.457010+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
-  "asOf": "2026-12-28",
-  "needsRetry": true,
-  "dataWarnings": [
-    "Lauf fehlgeschlagen (30.12.2026): Konnte BTC-USD nicht laden (module 'yahooquery' has no attribute 'Ticker'). — letzter gültiger Stand angezeigt, Retry läuft"
-  ],
+  "asOf": "2026-12-29",
+  "needsRetry": false,
+  "dataWarnings": [],
+  "refreshLater": false,
+  "signalSources": {
+    "NASDAQ100": {
+      "ticker": "QQQ",
+      "fallback": false,
+      "reason": "",
+      "switch": "2026-12-01",
+      "before": "^NDX"
+    },
+    "BTC": {
+      "ticker": "BTC-USD",
+      "fallback": false,
+      "reason": "",
+      "switch": null,
+      "before": null
+    },
+    "UST_IEF": {
+      "ticker": "TLT",
+      "fallback": false,
+      "reason": "",
+      "switch": null,
+      "before": null
+    },
+    "GOLD": {
+      "ticker": "GC=F",
+      "fallback": false,
+      "reason": "",
+      "switch": null,
+      "before": null
+    }
+  },
   "decisionDate": "2026-11-30",
   "tradeDate": "2026-12-01",
   "btcDate": "2026-11-30",
@@ -48,12 +77,12 @@
       0.0
     ],
     "holdingNowMean": 0.0,
-    "asOf": "2026-12-28",
+    "asOf": "2026-12-29",
     "assetVol63": {
-      "NASDAQ100": 0.9957,
-      "BTC": 0.5327,
-      "UST_IEF": 0.1753,
-      "GOLD": 0.7707
+      "NASDAQ100": 0.9959,
+      "BTC": 0.5329,
+      "UST_IEF": 0.1759,
+      "GOLD": 0.7687
     }
   },
   "allocation": [
@@ -70,37 +99,37 @@
     "NASDAQ100": {
       "display": "Nasdaq 100",
       "leverage": 3,
-      "momentum": -0.005983,
-      "momA": 0.005171,
-      "momB": -0.017136,
-      "trend": -0.054764,
+      "momentum": -0.018031,
+      "momA": -0.009989,
+      "momB": -0.026072,
+      "trend": -0.052971,
       "target": 0.0
     },
     "BTC": {
       "display": "Bitcoin",
       "leverage": 1,
-      "momentum": -0.327113,
-      "momA": -0.307387,
-      "momB": -0.34684,
-      "trend": -0.188913,
+      "momentum": -0.332458,
+      "momA": -0.313202,
+      "momB": -0.351715,
+      "trend": -0.198805,
       "target": 0.0
     },
     "UST_IEF": {
       "display": "US-Treasury 7-10y",
       "leverage": 3,
-      "momentum": -0.027767,
-      "momA": -0.027146,
-      "momB": -0.028388,
-      "trend": -0.009485,
+      "momentum": -0.023346,
+      "momA": -0.022082,
+      "momB": -0.024611,
+      "trend": -0.009823,
       "target": 0.0
     },
     "GOLD": {
       "display": "Gold",
       "leverage": 3,
-      "momentum": -0.126924,
-      "momA": -0.106073,
-      "momB": -0.147775,
-      "trend": -0.111125,
+      "momentum": -0.143123,
+      "momA": -0.125636,
+      "momB": -0.160609,
+      "trend": -0.113266,
       "target": 0.0
     }
   },
@@ -116,30 +145,30 @@
     "rows": [
       [
         "3x Nasdaq",
-        -0.005983,
-        -0.054764,
-        0.9957,
+        -0.018031,
+        -0.052971,
+        0.9959,
         0.0
       ],
       [
         "3x UST",
-        -0.027767,
-        -0.009485,
-        0.1753,
+        -0.023346,
+        -0.009823,
+        0.1759,
         0.0
       ],
       [
         "3x Gold",
-        -0.126924,
-        -0.111125,
-        0.7707,
+        -0.143123,
+        -0.113266,
+        0.7687,
         0.0
       ],
       [
         "1x Bitcoin",
-        -0.327113,
-        -0.188913,
-        0.5327,
+        -0.332458,
+        -0.198805,
+        0.5329,
         0.0
       ]
     ],
@@ -758,32 +787,32 @@
     ]
   },
   "freshness": {
-    "^NDX": {
-      "last": "2026-12-28",
+    "QQQ": {
+      "last": "2026-12-29",
       "fresh": true
     },
-    "QQQ": {
-      "last": "2026-12-28",
+    "^NDX": {
+      "last": "2026-12-29",
       "fresh": true
     },
     "BTC-USD": {
-      "last": "2026-12-28",
+      "last": "2026-12-29",
       "fresh": true
     },
     "IEF": {
-      "last": "2026-12-28",
+      "last": "2026-12-29",
       "fresh": true
     },
     "TLT": {
-      "last": "2026-12-28",
+      "last": "2026-12-29",
       "fresh": true
     },
     "GC=F": {
-      "last": "2026-12-28",
+      "last": "2026-12-29",
       "fresh": true
     },
     "GLD": {
-      "last": "2026-12-28",
+      "last": "2026-12-29",
       "fresh": true
     }
   },
@@ -795,7 +824,5 @@
     "TLT": "2002-07-30",
     "^NDX": "1985-10-01",
     "IEF": "2002-07-30"
-  },
-  "lastError": "Konnte BTC-USD nicht laden (module 'yahooquery' has no attribute 'Ticker').",
-  "lastErrorAt": "2026-12-30T12:01:45.093307+01:00"
+  }
 }
