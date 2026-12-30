@@ -797,5 +797,5 @@
     "IEF": "2002-07-30"
   },
   "lastError": "Konnte BTC-USD nicht laden (module 'yahooquery' has no attribute 'Ticker').",
-  "lastErrorAt": "2026-12-30T01:57:11.986971+01:00"
+  "lastErrorAt": "2026-12-30T07:31:34.162023+01:00"
 }
