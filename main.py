@@ -32,6 +32,7 @@ TITLES = {   # ASCII (HTTP-Header)
     "SWITCH": f"{STRAT_ASCII}: Monatswechsel - Umschichtung, heute handeln",
     "HOLD": f"{STRAT_ASCII}: Monatswechsel - Gewichte anpassen, heute handeln",
     "NOCHANGE": f"{STRAT_ASCII}: Monatswechsel - keine Aenderung",
+    "CORRECTION": f"{STRAT_ASCII}: KORREKTUR Monatssignal (echte Signalreihe), heute handeln",
 }
 
 

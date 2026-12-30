@@ -85,7 +85,16 @@ Settings → Actions → General → Workflow permissions → „Read and write 
   −0,6 bis +3,1 Pp. Dividende minus Kosten). Fällt `QQQ` durch oder fehlt, rechnet der Bot **heute mit `^NDX`** (Vol-Target
   dann ebenfalls aus `^NDX`) und meldet „ERSATZ“ in Status (`signalSources`), Discord und ntfy. Sind beide nicht frisch,
   gilt wie bisher `needsRetry`. Fehlt `^NDX`, läuft der Bot mit `QQQ` weiter (Historie vor dem Stichtag dann mit `QQQ`, gemeldet).
-  Test: `tests/test_fallback.py` (9 Fälle auf echten Kursen, läuft im Selbsttest-Workflow mit).
+  Zusätzlich wird die **Dividendenbereinigung selbst** geprüft (zweiter Abruf mit unbereinigtem Kurs, `adjclose` und
+  Ausschüttungen, letzte 400 Kurstage): an jedem Ex-Tag muss der Bereinigungsfaktor um die Ausschüttung steigen, an allen
+  anderen Tagen gleich bleiben, und die Signalreihe muss mit `adjclose` übereinstimmen. Hat Yahoo eine Ausschüttung noch
+  nicht eingerechnet, gilt das als Fehler → Ersatzreihe (der Index-Abgleich allein bemerkt kleine Ausschüttungen nicht).
+  Ist der Prüfabruf nicht möglich, bleibt die neue Reihe (Hinweis „nicht prüfbar“).
+  **Bei Ersatz rechnet der Bot weiter nach:** Status `refreshLater` → der Dashboard-Zeitgeber und die geplanten Läufe
+  starten ihn stündlich neu, bis die echte Reihe wieder durchkommt. Ging eine Monatsmeldung mit Ersatzreihe raus und
+  ergibt die echte Reihe danach ein anderes Ziel (≥ 0,5 Pp.), kommt genau eine **KORREKTUR**-Meldung (ntfy, Discord);
+  bei gleichem Ziel keine.
+  Test: `tests/test_fallback.py` (14 Fälle auf echten Kursen, läuft im Selbsttest-Workflow mit).
 - **Keine Entscheidung und keine ntfy**, wenn eine Prüfung fehlschlägt (veraltet, abgeschnitten, unplausibler Sprung am
   jüngsten Tag, Kalender nicht ladbar): `needsRetry` → 2 Wiederholungen im Abstand von 30 Min, zusätzlich
   **Sicherheitslauf 11:47 UTC** (läuft nur, wenn der Morgenlauf nicht erfolgreich war). Fehlt bei einem US-Signal der

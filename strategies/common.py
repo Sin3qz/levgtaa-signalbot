@@ -254,10 +254,65 @@ def guard_tr(label, adj, ref, grid, max_day=0.03, max_12m=0.05, warn_day=0.015, 
     return ok, warns
 
 
-def pick_signal(label, new, old, grid, check_new, check_old, guard=True):
+def _download_adj_frame(ticker, period="2y"):
+    """Unbereinigter Schluss, Yahoo-adjclose und Ausschuettungen (fuer adj_check)."""
+    import yahooquery as yq
+    df = yq.Ticker(ticker).history(period=period, adj_ohlc=False, adj_timezone=False)
+    if df is None or not hasattr(df, "index") or len(df) == 0 or "adjclose" not in df:
+        raise RuntimeError(f"leere Antwort fuer {ticker}")
+    d = pd.Index([str(x)[:10] for x in df.index.get_level_values("date")])
+    out = pd.DataFrame({"close": pd.to_numeric(df["close"], errors="coerce").values,
+                        "adjclose": pd.to_numeric(df["adjclose"], errors="coerce").values,
+                        "div": pd.to_numeric(df["dividends"], errors="coerce").fillna(0).values if "dividends" in df else 0.0},
+                       index=pd.to_datetime(d))
+    out = out[~out.index.duplicated(keep="last")].sort_index().dropna(subset=["close", "adjclose"])
+    return out[(out["close"] > 0) & (out["adjclose"] > 0) & (out.index.date <= berlin_yesterday())]
+
+
+def adj_check(label, frame, series, days=400, tol_abs=0.0003, tol_rel=0.15, tol_quiet=0.0005, tol_match=0.003):
+    """Prueft die Dividendenbereinigung einer Total-Return-Reihe (Yahoo adjclose) in den letzten `days` Kurstagen.
+    frame: DataFrame close/adjclose/div (unbereinigt + bereinigt + Ausschuettung je Ex-Tag), series: die fuer das Signal
+    geladene Reihe. Bereinigungsfaktor f = adjclose/close:
+      - an einem Ex-Tag muss f um die Ausschuettung steigen: q/(1-q), q = Ausschuettung / Vortagesschluss
+        (fehlt der Schritt, hat Yahoo die Ausschuettung noch nicht eingerechnet -> Kurssprung statt Total Return)
+      - an allen anderen Tagen bleibt f gleich (sonst falsche/doppelte Bereinigung)
+      - die Signalreihe stimmt mit adjclose ueberein (beide Abrufe derselbe Datenstand)
+    -> (ok, warns). Ohne Pruefdaten (frame None) ok=True mit Hinweis."""
+    if frame is None or len(frame) < 30:
+        return True, [f"{label}: Bereinigung nicht prüfbar (Prüfabruf fehlgeschlagen)"]
+    x = frame.iloc[-days:]
+    f = x["adjclose"] / x["close"]
+    step = (f / f.shift(1) - 1).iloc[1:]
+    q = (x["div"] / x["close"].shift(1)).iloc[1:]
+    exp = q / (1 - q)
+    bad = []
+    for d in step.index:
+        e, o = float(exp[d]), float(step[d])
+        if e > 0:
+            if abs(o - e) > max(tol_abs, tol_rel * e):
+                bad.append(f"Ex-Tag {de(d)}: Ausschüttung {e*100:.2f} %, eingerechnet {o*100:+.2f} %")
+        elif abs(o) > tol_quiet:
+            bad.append(f"{de(d)}: Bereinigungsfaktor ändert sich ohne Ausschüttung um {o*100:+.2f} %")
+    warns = []
+    if bad:
+        warns.append(f"{label}: Dividendenbereinigung fehlerhaft ({'; '.join(bad[-3:])})")
+    if series is not None:
+        s = series.dropna()
+        j = pd.concat([s.rename("s"), x["adjclose"].rename("a")], axis=1).dropna()
+        if len(j):
+            dev = (j["s"] / j["a"] - 1).abs()
+            if dev.max() > tol_match:
+                warns.append(f"{label}: Signalreihe weicht bis {dev.max()*100:.2f} % vom Prüfabruf ab ({de(dev.idxmax())})")
+        if len(s) and s.index[-1] not in x.index:
+            warns.append(f"{label}: jüngster Kurs {de(s.index[-1])} fehlt im Prüfabruf")
+    return (not warns), warns
+
+
+def pick_signal(label, new, old, grid, check_new, check_old, guard=True, adj=None):
     """Rueckfallebene je Baustein: neue (bereinigte) Signalreihe, sonst die bisherige Reihe.
     check_new/check_old: kwargs fuer check_series. -> dict(ticker='new'|'old', fresh, warns, fr, fallback, reason)
-      1. neue Reihe geladen, frisch, vollstaendig (check_series) und plausibel zum Index (guard_tr) -> neue Reihe
+      1. neue Reihe geladen, frisch, vollstaendig (check_series), plausibel zum Index (guard_tr) und mit korrekter
+         Dividendenbereinigung (adj = Ergebnis von adj_check, None = nicht geprueft) -> neue Reihe
       2. sonst bisherige Reihe, wenn sie frisch ist -> Ersatz (fallback=True, Warnung im Status und in der Meldung)
       3. sonst keine Entscheidung (fresh=False -> Retry), wie bisher bei veralteten Kursen."""
     (tn, sn), (to, so) = new, old
@@ -269,13 +324,14 @@ def pick_signal(label, new, old, grid, check_new, check_old, guard=True):
         fo, lasto, wo = check_series(f"{label} ({to})", so, grid, **check_old)
         fr[to] = {"last": lasto, "fresh": bool(fo)}
     gok, gw = (guard_tr(f"{label} ({tn} vs {to})", sn, so, grid) if (guard and fn and fo) else (True, []))
-    if fn and gok:
-        return dict(ticker="new", fresh=True, warns=wn + gw, fr=fr, fallback=False, reason="")
-    reason = "; ".join(w.split(" — ")[0] for w in (wn if not fn else []) + (gw if not gok else [])) or "Prüfung nicht bestanden"
+    aok, aw = adj if adj is not None else (True, [])
+    if fn and gok and aok:
+        return dict(ticker="new", fresh=True, warns=wn + gw + aw, fr=fr, fallback=False, reason="")
+    reason = "; ".join(w.split(" — ")[0] for w in (wn if not fn else []) + (gw if not gok else []) + (aw if not aok else [])) or "Prüfung nicht bestanden"
     if fo:
         return dict(ticker="old", fresh=True, fr=fr, fallback=True, reason=reason,
                     warns=[f"ERSATZ: {label}-Signal heute aus {to} statt {tn} ({reason})"] + wo)
-    return dict(ticker="new" if sn is not None else "old", fresh=False, fr=fr, fallback=False, reason=reason, warns=wn + wo + gw)
+    return dict(ticker="new" if sn is not None else "old", fresh=False, fr=fr, fallback=False, reason=reason, warns=wn + wo + gw + aw)
 
 def merge_first(prev, cur):
     """Frueheste je gesehene Startdaten behalten (eine abgeschnittene Antwort ueberschreibt sie nicht)."""

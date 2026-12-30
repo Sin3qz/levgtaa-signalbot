@@ -11,7 +11,16 @@ Geprueft:
   G  ^NDX nicht geladen           -> QQQ heute, Historie vor dem Stichtag mit QQQ (gemeldet), kein Abbruch
   H  beide veraltet               -> keine Entscheidung (needsRetry), wie bisher
   I  beide nicht ladbar           -> load_data bricht ab
+  J  Dividendenbereinigung (Pruefabruf unbereinigt + adjclose + Ausschuettung) auf echten Daten: in Ordnung
+  K  jüngste Ausschuettung von Yahoo nicht eingerechnet -> Ersatz ^NDX (der Index-Abgleich allein merkt das nicht)
+  L  Bereinigungsfaktor springt ohne Ausschuettung        -> Ersatz ^NDX
+  M  Pruefabruf fehlgeschlagen                            -> QQQ bleibt, Hinweis
+  N  Monatsmeldung mit Ersatz, echte Reihe wieder da: anderes Ziel -> KORREKTUR, gleiches Ziel -> keine Meldung;
+     Status refreshLater solange Ersatz aktiv
 """
+import json
+import shutil
+import tempfile
 import os
 import sys
 
@@ -84,6 +93,66 @@ def main():
         check("I: beide nicht ladbar -> Abbruch", False, "kein Fehler ausgeloest")
     except RuntimeError as e:
         check("I: beide nicht ladbar -> Abbruch", "Weder" in str(e), str(e))
+    # ---- Dividendenbereinigung ----
+    from strategies import common as U
+    adj0 = (raw0.adj or {}).get("QQQ")
+    ok, w = U.adj_check("Nasdaq (QQQ)", adj0, raw0["QQQ"])
+    check("J: Dividendenbereinigung QQQ in Ordnung", ok and adj0 is not None, "; ".join(w)[:200])
+
+    def with_adj(raw, frame):
+        rr = R.Raw(raw); rr.adj = {"QQQ": frame}
+        return rr
+    ex = adj0.index[adj0["div"] > 0][-1]
+    f = adj0["adjclose"] / adj0["close"]
+    k = (f.loc[ex] / f.shift(1).loc[ex])                           # Schritt der juengsten Ausschuettung
+    fr2 = adj0.copy(); fr2.loc[fr2.index < ex, "adjclose"] *= k   # Yahoo hat sie (noch) nicht eingerechnet
+    q = raw0["QQQ"].copy(); q.loc[q.index < ex] *= k
+    rg = run(dict(raw0, QQQ=q))
+    check(f"K: Index-Abgleich allein erkennt fehlende Ausschuettung {ex.date()} nicht", rg["src"]["NASDAQ100"]["ticker"] == "QQQ")
+    r = fb(f"K: Ausschuettung {ex.date()} nicht eingerechnet -> ^NDX", with_adj(dict(raw0, QQQ=q), fr2))
+    check("K: Grund nennt die Bereinigung", "Dividendenbereinigung" in r["src"]["NASDAQ100"]["reason"], r["src"]["NASDAQ100"]["reason"][:160])
+    d0 = adj0.index[-40]
+    fr3 = adj0.copy(); fr3.loc[fr3.index < d0, "adjclose"] *= 0.99
+    q3 = raw0["QQQ"].copy(); q3.loc[q3.index < d0] *= 0.99
+    fb("L: Bereinigungsfaktor springt ohne Ausschuettung -> ^NDX", with_adj(dict(raw0, QQQ=q3), fr3))
+    r = fb("M: Pruefabruf fehlgeschlagen -> QQQ bleibt", with_adj(dict(raw0), None), expect="QQQ")
+    check("M: Hinweis 'nicht prüfbar'", any("nicht prüfbar" in x for x in r["warns"]), "; ".join(r["warns"][:2])[:160])
+
+    # ---- Korrektur-Meldung (in einer Kopie des Repos, ohne ntfy) ----
+    cwd = os.getcwd(); tmp = tempfile.mkdtemp()
+    try:
+        for fn in os.listdir(cwd):
+            if fn.endswith(".json") or fn.endswith(".csv"):
+                shutil.copy(os.path.join(cwd, fn), tmp)
+        os.chdir(tmp)
+        rawq = dict(raw0); rawq["QQQ"] = None                       # Ersatz aktiv
+        R.run_strategy(raw=rawq, write_files=True)
+        st = json.load(open(R.STATUS_FILE, encoding="utf-8"))
+        check("N: Status refreshLater bei Ersatz", st.get("refreshLater") is True)
+        sig, ntfy, _ = R.run_strategy(raw=dict(raw0), write_files=True)
+        st = json.load(open(R.STATUS_FILE, encoding="utf-8"))
+        check("N: Status ohne Ersatz: refreshLater aus", st.get("refreshLater") is False and sig is None, str(sig))
+        dec = st["decisionDate"]
+        wt = {x["asset"]: float(x["weight"]) for x in st["allocation"]}
+        cur = [wt.get(a, 0.0) for a in R.AL]
+        other = list(cur); other[0] = 0.4 if cur[0] < 0.2 else 0.0          # sicher anderes Ziel als heute
+        for lab, sent, expect in (("anderes Ziel -> KORREKTUR", other, "CORRECTION"),
+                                  ("gleiches Ziel -> keine Meldung", cur, None)):
+            json.dump({"lastDecision": dec, "signal": "HOLD", "fallback": ["NASDAQ100"], "weights": sent},
+                      open(R.NOTIFY_FILE, "w", encoding="utf-8"))
+            R.PENDING_STATE.clear()
+            if expect and not U.ntfy_allowed(U.berlin_today()):
+                print("--     N: heute kein Handelstag – Korrektur-Test uebersprungen"); continue
+            sig, ntfy, _ = R.run_strategy(raw=dict(raw0), write_files=True)
+            ok = sig == expect and (expect is None or "KORREKTUR" in (ntfy or ""))
+            check(f"N: Meldung mit Ersatz, echte Reihe: {lab}", ok, f"Signal {sig}")
+            if expect:
+                check("N: Korrektur wird gemerkt (keine zweite)", R.PENDING_STATE.get("fallback") == [])
+            else:
+                check("N: Ersatz-Kennzeichen geloescht", json.load(open(R.NOTIFY_FILE)).get("fallback") == [])
+    finally:
+        os.chdir(cwd); shutil.rmtree(tmp, ignore_errors=True)
+
     print("\nRueckfallebenen:", "alles in Ordnung" if not BAD else f"{len(BAD)} Fehler")
     sys.exit(1 if BAD else 0)
 
