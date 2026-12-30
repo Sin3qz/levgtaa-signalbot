@@ -25,6 +25,7 @@ import numpy as np
 import pandas as pd
 
 from . import common as U
+from . import yahoo_compat as YC
 from . import momentum_core as MC
 from .constants import (STRAT_NAME, STRAT_LONG, STRAT_KEY, ASSETS, RANKINGS, SMA_SHORT, SMA_LONG,
                         TILT, VT_TARGET, VT_WINDOWS, GRID_START, HISTORY_START, TRY_COUNT,
@@ -483,7 +484,7 @@ def run_strategy(raw=None, write_files=True):
         "strategy": STRAT_LONG, "name": STRAT_NAME, "key": STRAT_KEY,
         "updated": pd.Timestamp.now(tz=U.TZ).isoformat(),
         "rebalance": "monthly", "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
-        "asOf": idx[-1].date().isoformat(), "needsRetry": bool(stale), "dataWarnings": warns,
+        "asOf": idx[-1].date().isoformat(), "needsRetry": bool(stale), "dataWarnings": warns + [f"Yahoo: {n}" for n in YC.NOTES],
         "refreshLater": bool(fb_now),       # Ersatzreihe aktiv -> Dashboard-Zeitgeber startet stuendlich neu (echte Reihe holen)
         "signalSources": {a: {"ticker": SIG_SOURCE.get(a, {}).get("ticker", ASSETS[a]["signal"]),
                               "fallback": bool(SIG_SOURCE.get(a, {}).get("fallback", False)),
