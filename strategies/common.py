@@ -2,7 +2,7 @@
 """
 Gemeinsame Infrastruktur fuer alle Signal-Bots (identische Kopie in jedem Repo).
 
-  * Kursdownload (Yahoo via yahooquery, adjustierte Schlusskurse, nur bis GESTERN Berlin)
+  * Kursdownload (Yahoo via yahoo_compat: yfinance, Rückfall yahooquery; adjustierte Schlusskurse, nur bis GESTERN Berlin)
   * NYSE-Kalender (pandas_market_calendars; Fallback Wochentage)
   * Ausrichtung auf das US-Handelstags-Gitter wie im Backtest ("oncal": Wochenend-Werte
     verwerfen, letzter verfuegbarer Wert je US-Handelstag)
@@ -116,8 +116,8 @@ def de_short(d):
 #  Download
 # ==========================================================================
 def _download_close(ticker):
-    import yahooquery as yq
-    df = yq.Ticker(ticker).history(period="max", adj_ohlc=True, adj_timezone=False)
+    from . import yahoo_compat as YC                       # yfinance, Rückfall yahooquery 2.x/3.x
+    df = YC.history(ticker, period="max", adj_ohlc=True, adj_timezone=False)
     if df is None or not hasattr(df, "index") or len(df) == 0:
         raise RuntimeError(f"leere Antwort fuer {ticker}")
     date_level = pd.Index([str(x) for x in df.index.get_level_values("date")])
@@ -256,8 +256,8 @@ def guard_tr(label, adj, ref, grid, max_day=0.03, max_12m=0.05, warn_day=0.015, 
 
 def _download_adj_frame(ticker, period="2y"):
     """Unbereinigter Schluss, Yahoo-adjclose und Ausschuettungen (fuer adj_check)."""
-    import yahooquery as yq
-    df = yq.Ticker(ticker).history(period=period, adj_ohlc=False, adj_timezone=False)
+    from . import yahoo_compat as YC
+    df = YC.history(ticker, period=period, adj_ohlc=False, adj_timezone=False)
     if df is None or not hasattr(df, "index") or len(df) == 0 or "adjclose" not in df:
         raise RuntimeError(f"leere Antwort fuer {ticker}")
     d = pd.Index([str(x)[:10] for x in df.index.get_level_values("date")])
