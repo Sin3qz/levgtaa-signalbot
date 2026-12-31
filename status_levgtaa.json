@@ -2,18 +2,24 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2026-12-30T12:08:49.457010+01:00",
+  "updated": "2026-12-31T02:07:41.049517+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-12-29",
-  "needsRetry": false,
-  "dataWarnings": [],
-  "refreshLater": false,
+  "needsRetry": true,
+  "dataWarnings": [
+    "ERSATZ: Nasdaq-Signal heute aus ^NDX statt QQQ (Nasdaq (QQQ): letzter Kurs 29.12.2026 (erwartet 30.12.2026))",
+    "Bitcoin (BTC-USD): letzter Kurs 29.12.2026 (erwartet 30.12.2026)",
+    "Gold (GLD): letzter Kurs 29.12.2026 (erwartet 30.12.2026)",
+    "UST (IEF): letzter Kurs 29.12.2026 (erwartet 30.12.2026)",
+    "UST (TLT): letzter Kurs 29.12.2026 (erwartet 30.12.2026)"
+  ],
+  "refreshLater": true,
   "signalSources": {
     "NASDAQ100": {
-      "ticker": "QQQ",
-      "fallback": false,
-      "reason": "",
+      "ticker": "^NDX",
+      "fallback": true,
+      "reason": "Nasdaq (QQQ): letzter Kurs 29.12.2026 (erwartet 30.12.2026)",
       "switch": "2026-12-01",
       "before": "^NDX"
     },
@@ -79,7 +85,7 @@
     "holdingNowMean": 0.0,
     "asOf": "2026-12-29",
     "assetVol63": {
-      "NASDAQ100": 0.9959,
+      "NASDAQ100": 0.9858,
       "BTC": 0.5329,
       "UST_IEF": 0.1759,
       "GOLD": 0.7687
@@ -99,10 +105,10 @@
     "NASDAQ100": {
       "display": "Nasdaq 100",
       "leverage": 3,
-      "momentum": -0.018031,
-      "momA": -0.009989,
-      "momB": -0.026072,
-      "trend": -0.052971,
+      "momentum": -0.020291,
+      "momA": -0.01189,
+      "momB": -0.028692,
+      "trend": -0.0541,
       "target": 0.0
     },
     "BTC": {
@@ -145,9 +151,9 @@
     "rows": [
       [
         "3x Nasdaq",
-        -0.018031,
-        -0.052971,
-        0.9959,
+        -0.020291,
+        -0.0541,
+        0.9858,
         0.0
       ],
       [
@@ -252,17 +258,17 @@
       {
         "date": "2018-01-31",
         "lead": "BTC",
-        "allocation": "BTC:0.3937|NASDAQ100:0.5905"
+        "allocation": "BTC:0.3932|NASDAQ100:0.5898"
       },
       {
         "date": "2018-02-28",
         "lead": "BTC",
-        "allocation": "BTC:0.3227|NASDAQ100:0.4841"
+        "allocation": "BTC:0.3238|NASDAQ100:0.4857"
       },
       {
         "date": "2018-03-29",
         "lead": "BTC",
-        "allocation": "BTC:0.318|GOLD:0.0467|NASDAQ100:0.5081"
+        "allocation": "BTC:0.3193|GOLD:0.0469|NASDAQ100:0.5102"
       },
       {
         "date": "2018-04-30",
@@ -392,12 +398,12 @@
       {
         "date": "2020-05-29",
         "lead": "NASDAQ100",
-        "allocation": "GOLD:0.3335|NASDAQ100:0.3335"
+        "allocation": "GOLD:0.3288|NASDAQ100:0.3288"
       },
       {
         "date": "2020-06-30",
         "lead": "NASDAQ100",
-        "allocation": "BTC:0.2618|GOLD:0.2618|NASDAQ100:0.3491"
+        "allocation": "BTC:0.2607|GOLD:0.2607|NASDAQ100:0.3477"
       },
       {
         "date": "2020-07-31",
@@ -412,22 +418,22 @@
       {
         "date": "2020-09-30",
         "lead": "NASDAQ100",
-        "allocation": "BTC:0.4972|NASDAQ100:0.4972"
+        "allocation": "BTC:0.4963|NASDAQ100:0.4963"
       },
       {
         "date": "2020-10-30",
         "lead": "BTC",
-        "allocation": "BTC:0.3597|NASDAQ100:0.5395"
+        "allocation": "BTC:0.3555|NASDAQ100:0.5332"
       },
       {
         "date": "2020-11-30",
         "lead": "BTC",
-        "allocation": "BTC:0.3659|NASDAQ100:0.5488"
+        "allocation": "BTC:0.3633|NASDAQ100:0.545"
       },
       {
         "date": "2020-12-31",
         "lead": "BTC",
-        "allocation": "BTC:0.3904|NASDAQ100:0.5856"
+        "allocation": "BTC:0.3896|NASDAQ100:0.5843"
       },
       {
         "date": "2021-01-29",
@@ -437,22 +443,22 @@
       {
         "date": "2021-02-26",
         "lead": "BTC",
-        "allocation": "BTC:0.3761|NASDAQ100:0.5642"
+        "allocation": "BTC:0.3751|NASDAQ100:0.5627"
       },
       {
         "date": "2021-03-31",
         "lead": "BTC",
-        "allocation": "BTC:0.3642|NASDAQ100:0.5463"
+        "allocation": "BTC:0.3619|NASDAQ100:0.5428"
       },
       {
         "date": "2021-04-30",
         "lead": "BTC",
-        "allocation": "BTC:0.3939|NASDAQ100:0.5908"
+        "allocation": "BTC:0.3916|NASDAQ100:0.5874"
       },
       {
         "date": "2021-05-28",
         "lead": "BTC",
-        "allocation": "BTC:0.3844|NASDAQ100:0.5765"
+        "allocation": "BTC:0.3805|NASDAQ100:0.5708"
       },
       {
         "date": "2021-06-30",
@@ -737,22 +743,22 @@
       {
         "date": "2026-02-27",
         "lead": "GOLD",
-        "allocation": "GOLD:0.3976|NASDAQ100:0.2982|UST_IEF:0.2982"
+        "allocation": "GOLD:0.3974|NASDAQ100:0.2981|UST_IEF:0.2981"
       },
       {
         "date": "2026-03-31",
         "lead": "GOLD",
-        "allocation": "GOLD:0.4342|NASDAQ100:0.088"
+        "allocation": "GOLD:0.434|NASDAQ100:0.088"
       },
       {
         "date": "2026-04-30",
         "lead": "NASDAQ100",
-        "allocation": "GOLD:0.4341|NASDAQ100:0.2894"
+        "allocation": "GOLD:0.4333|NASDAQ100:0.2888"
       },
       {
         "date": "2026-05-29",
         "lead": "NASDAQ100",
-        "allocation": "GOLD:0.4645|NASDAQ100:0.388"
+        "allocation": "GOLD:0.4639|NASDAQ100:0.3875"
       },
       {
         "date": "2026-06-30",
@@ -789,30 +795,30 @@
   "freshness": {
     "QQQ": {
       "last": "2026-12-29",
-      "fresh": true
+      "fresh": false
     },
     "^NDX": {
-      "last": "2026-12-29",
+      "last": "2026-12-30",
       "fresh": true
     },
     "BTC-USD": {
       "last": "2026-12-29",
-      "fresh": true
+      "fresh": false
     },
     "IEF": {
       "last": "2026-12-29",
-      "fresh": true
+      "fresh": false
     },
     "TLT": {
       "last": "2026-12-29",
-      "fresh": true
-    },
-    "GC=F": {
-      "last": "2026-12-29",
-      "fresh": true
+      "fresh": false
     },
     "GLD": {
       "last": "2026-12-29",
+      "fresh": false
+    },
+    "GC=F": {
+      "last": "2026-12-30",
       "fresh": true
     }
   },
