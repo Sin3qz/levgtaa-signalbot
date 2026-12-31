@@ -141,7 +141,7 @@ def main():
             json.dump({"lastDecision": dec, "signal": "HOLD", "fallback": ["NASDAQ100"], "weights": sent},
                       open(R.NOTIFY_FILE, "w", encoding="utf-8"))
             R.PENDING_STATE.clear()
-            if expect and not U.ntfy_allowed(U.berlin_today()):
+            if expect and not U.is_wf_day(U.berlin_today()):
                 print("--     N: heute kein Handelstag – Korrektur-Test uebersprungen"); continue
             sig, ntfy, _ = R.run_strategy(raw=dict(raw0), write_files=True)
             ok = sig == expect and (expect is None or "KORREKTUR" in (ntfy or ""))

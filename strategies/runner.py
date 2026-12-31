@@ -334,6 +334,11 @@ HEAD = {"BUY": "🟢 BUY — neu investiert", "SELL": "🔴 SELL — alles in Ca
         "HOLD": "🔁 Gleiche Bausteine — Gewichte anpassen", "NOCHANGE": "⚪ KEINE ÄNDERUNG zum Vormonat"}
 
 
+def _shift(c):
+    """Hinweis, wenn der Handel wegen eines deutschen Boersenfeiertags spaeter als am US-Handelstag ist."""
+    return (f"; US-Handelstag {U.de(c['trade_us'])}, deutsche Börsen zu" if c.get("trade_us") and c["trade_us"] != c["trade"] else "")
+
+
 def build_messages(ctx):
     c = ctx
     L = []
@@ -350,7 +355,7 @@ def build_messages(ctx):
         dl = _delta_lines(c["w"], c["w_prev"])
         head = HEAD[c["signal"]]
         L += [f"🔔 {STRAT_NAME} — MONATSWECHSEL{late}", head,
-              (f"Heute handeln ({U.de(c['today'])}), Signal: Schluss {U.de(c['dec'])}" if c["late"] else f"Handeln am {U.de(c['trade'])} (Signal: Schluss {U.de(c['dec'])})"),
+              (f"Heute handeln ({U.de(c['today'])}), Signal: Schluss {U.de(c['dec'])}" if c["late"] else f"Handeln am {U.de(c['trade'])} (Signal: Schluss {U.de(c['dec'])}{_shift(c)})"),
               (f"Bitcoin: ERSATZ – Tagesschluss {U.de(c['btc_date'])} (UTC); der vom {U.de(c['btc_target'])} fehlt bei Yahoo noch" if c.get("btc_fallback")
                else f"Bitcoin: Tagesschluss {U.de(c['btc_date'])} (UTC, letzter vor dem Handel)") if c.get("btc_date") else None, ""]
         L += ["Neue Zielgewichte:"] + _alloc_lines(c["w"])
@@ -423,19 +428,22 @@ def run_strategy(raw=None, write_files=True):
     me = U.last_month_end_session(U.expected_session_date())
     pend_dec = me if (me is not None and me > dec) else None
     pend_trade = U.next_session_after(pend_dec) if pend_dec else None
+    # Entschieden und gerechnet wird nach dem US-Kalender (trade = US-Handelstag, Bitcoin-Schluss davor). Gemeldet wird am
+    # Handelstag im wikifolio: ist am US-Handelstag in Deutschland kein Handel (Xetra zu), am naechsten Xetra-Tag.
+    wf = U.wf_trade_day(trade)
     today = U.berlin_today()
     state = U.load_json(NOTIFY_FILE)
     signal, late = None, False
     if state.get("lastDecision") != dec.isoformat():
-        if today > trade + pd.Timedelta(days=NTFY_LATE_DAYS):
+        if today > wf + pd.Timedelta(days=NTFY_LATE_DAYS):
             state["lastDecision"] = dec.isoformat(); state["skipped"] = today.isoformat()   # Erststart mitten im Monat
             if write_files:
                 U.save_json(NOTIFY_FILE, state)
-        elif today >= trade and not stale and btc_final and U.ntfy_allowed(today):   # nur an NYSE-Handelstagen, Bitcoin-Schluss da
+        elif today >= wf and not stale and btc_final and U.is_wf_day(today):   # am Handelstag im wikifolio, Bitcoin-Schluss da
             signal = _change_type(w, w_prev)
             if signal == "HOLD" and not _delta_lines(w, w_prev):
                 signal = "NOCHANGE"
-            late = today > trade
+            late = today > wf
             state.update(lastDecision=dec.isoformat(), sentOn=today.isoformat(), signal=signal)
             PENDING_STATE.clear(); PENDING_STATE.update(state)       # wird erst nach erfolgreichem Push gespeichert
     # Ersatzreihe (z. B. ^NDX statt QQQ): Meldung geht trotzdem raus, der Bot rechnet stuendlich nach (refreshLater).
@@ -446,9 +454,9 @@ def run_strategy(raw=None, write_files=True):
         state.update(fallback=fb_now, weights=[round(float(x), 6) for x in w])
         PENDING_STATE.clear(); PENDING_STATE.update(state)
     elif (state.get("lastDecision") == dec.isoformat() and state.get("fallback") and not fb_now and not stale
-          and btc_final and today >= trade and len(state.get("weights") or []) == len(AL)):
+          and btc_final and today >= wf and len(state.get("weights") or []) == len(AL)):
         ws = np.array(state["weights"], float)
-        if _delta_lines(w, ws) and U.ntfy_allowed(today):
+        if _delta_lines(w, ws) and U.is_wf_day(today):
             signal, w_sent = "CORRECTION", ws
             state.update(fallback=[], weights=[round(float(x), 6) for x in w], corrected=today.isoformat())
             PENDING_STATE.clear(); PENDING_STATE.update(state)
@@ -463,10 +471,10 @@ def run_strategy(raw=None, write_files=True):
     vol_pre = MC.port_vols(Rv, rows[k], W[k], VT_WINDOWS)          # Signal-Portfolio vor VT, Stand Entscheidung
     vol_now = MC.port_vols(Rv, i_last, w, VT_WINDOWS)              # gehaltenes Ziel-Portfolio (nach VT), Stand heute
     vol_asset = {a: U.num(float(np.nan_to_num(Rv[i_last - 62:i_last + 1, AL.index(a)]).std() * np.sqrt(252)), 4) for a in AL}
-    ctx = dict(signal=signal, late=late, today=today, dec=dec, trade=trade, w=w, w_prev=w_prev, pend_dec=pend_dec, pend_trade=pend_trade, vt=sc[k], next_dec=next_dec,
+    ctx = dict(signal=signal, late=late, today=today, dec=dec, trade=wf, trade_us=trade, w=w, w_prev=w_prev, pend_dec=pend_dec, pend_trade=U.wf_trade_day(pend_trade), vt=sc[k], next_dec=next_dec,
                btc_date=bk.get("date"), btc_final=btc_final, btc_target=btc_target, btc_fallback=bool(bk.get("fallback")),
                vol_pre=vol_pre, vol_now=vol_now,
-               next_trade=next_trade, ind=ind, asof=idx[-1].date(), stale=stale, warns=warns, w_sent=w_sent,
+               next_trade=U.wf_trade_day(next_trade), ind=ind, asof=idx[-1].date(), stale=stale, warns=warns, w_sent=w_sent,
                fb=[(ASSETS[a]["short"], SIG_SOURCE[a]["ticker"], ASSETS[a]["signal"]) for a in fb_now],
                no_new_day=(not stale) and idx[-1].date() < U.berlin_yesterday())
     ntfy_text, disc_text = build_messages(ctx)
