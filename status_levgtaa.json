@@ -2,12 +2,14 @@
   "strategy": "levGTAA (Momentum, monatlich)",
   "name": "levGTAA",
   "key": "levgtaa",
-  "updated": "2027-01-01T00:55:10.489849+01:00",
+  "updated": "2027-01-01T07:31:51.737579+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-12-31",
-  "needsRetry": false,
-  "dataWarnings": [],
+  "needsRetry": true,
+  "dataWarnings": [
+    "Bitcoin (BTC-USD): letzter Kurs 30.12.2026 (erwartet 31.12.2026)"
+  ],
   "refreshLater": false,
   "signalSources": {
     "NASDAQ100": {
@@ -80,7 +82,7 @@
     "asOf": "2026-12-31",
     "assetVol63": {
       "NASDAQ100": 0.9975,
-      "BTC": 0.5391,
+      "BTC": 0.5393,
       "UST_IEF": 0.1856,
       "GOLD": 0.7741
     }
@@ -119,17 +121,17 @@
       "leverage": 3,
       "momentum": -0.039862,
       "momA": -0.03734,
-      "momB": -0.042384,
+      "momB": -0.042383,
       "trend": -0.010694,
       "target": 0.0
     },
     "GOLD": {
       "display": "Gold",
       "leverage": 3,
-      "momentum": -0.134883,
-      "momA": -0.117142,
-      "momB": -0.152624,
-      "trend": -0.117598,
+      "momentum": -0.133003,
+      "momA": -0.115223,
+      "momB": -0.150782,
+      "trend": -0.117554,
       "target": 0.0
     }
   },
@@ -159,8 +161,8 @@
       ],
       [
         "3x Gold",
-        -0.134883,
-        -0.117598,
+        -0.133003,
+        -0.117554,
         0.7741,
         0.0
       ],
@@ -168,7 +170,7 @@
         "1x Bitcoin",
         -0.322048,
         -0.216338,
-        0.5391,
+        0.5393,
         0.0
       ]
     ],
@@ -796,6 +798,10 @@
       "fresh": true
     },
     "BTC-USD": {
+      "last": "2026-12-30",
+      "fresh": false
+    },
+    "TLT": {
       "last": "2026-12-31",
       "fresh": true
     },
@@ -803,15 +809,11 @@
       "last": "2026-12-31",
       "fresh": true
     },
-    "TLT": {
+    "GLD": {
       "last": "2026-12-31",
       "fresh": true
     },
     "GC=F": {
-      "last": "2026-12-31",
-      "fresh": true
-    },
-    "GLD": {
       "last": "2026-12-31",
       "fresh": true
     }
